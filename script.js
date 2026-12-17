@@ -6,6 +6,20 @@ const shops = {
   reyma:      { name: "Reyma", about: "Представитель LEGO в Армении", url: "http://www.reyma.am" },
   lego:       { name: "LEGO (официальный)", about: "Коллекция Botanicals", url: "https://www.lego.com/adults-welcome/botanical-collection" },
   dice:       { name: "GameFancy (Etsy)", about: "Мешочки и лотки для кубиков", url: "https://www.etsy.com/shop/GameFancy" },
+  wb:         { name: "Wildberries", about: "Маркетплейс", url: "https://www.wildberries.am", search: "https://www.wildberries.am/catalog/0/search.aspx?search=" },
+  ozon:       { name: "Ozon", about: "Маркетплейс", url: "https://ozon.am", search: "https://ozon.am/search/?text=" },
+};
+
+// Свои значки магазинов: только линии, рисуются цветом текста
+const icons = {
+  hobbyGames: '<circle cx="12" cy="6" r="3"/><path d="M9 10h6l5 4-2 2-3-1 3 6h-4l-2-3-2 3H6l3-6-3 1-2-2z"/>', // фишка-человечек
+  hobbyAm: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01"/>', // кубик
+  funko: '<rect x="5" y="3" width="14" height="11" rx="5"/><path d="M9 9h.01M15 9h.01M9 14v7M15 14v7M9 17h6"/>', // фигурка
+  reyma: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M6 9V5h4v4M14 9V5h4v4"/>', // кирпичик
+  lego: '<path d="M4 20h16M6 20v-6h12v6M9 14V8h6v6M12 8V4"/>', // постройка из блоков
+  dice: '<path d="M9 7 7 3h10l-2 4M9 7h6c3 3 5 6 5 9a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5c0-3 2-6 5-9z"/>', // мешочек
+  wb: '<path d="M5 8h14l-1 13H6zM9 11V7a3 3 0 0 1 6 0v4"/>', // пакет с покупками
+  ozon: '<path d="m12 3 9 4.500v9L12 21l-9-4.500v-9zM3 7.500l9 4.500 9-4.500M12 12v9"/>', // посылка
 };
 
 // ===== ПОДАРКИ =====
@@ -61,9 +75,6 @@ const filters = document.querySelector("#filters");
 const popup = document.querySelector("#popup");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; // «уменьшение движения» в настройках
 
-// Превью сайта: бесплатный сервис делает скриншот по ссылке
-const preview = (url) => `https://s.wordpress.com/mshots/v1/${encodeURIComponent(url)}?w=600`;
-
 // Картинка карточки: своя, если указана, иначе значок
 const picture = (item) =>
   `<span class="picture">${item.img ? `<img src="${item.img}" alt="">` : `<span>${item.icon}</span>`}</span>`;
@@ -84,8 +95,16 @@ function showCards(category) {
 
 function openPopup(item, card) {
   askMotion();
-  const links = item.shops
-    .map((key) => `<a class="button" href="${shops[key].url}" target="_blank" rel="noopener">${shops[key].name} ↗</a>`)
+  // Что писать в поиске маркетплейса
+  const prefix = item.cat === "LEGO 18+" ? "LEGO " : item.cat === "Funko Pop" ? "Funko Pop " : "";
+  const query = encodeURIComponent(prefix + item.name);
+  // Свои магазины подарка + Wildberries и Ozon у всех
+  const links = [...item.shops, "wb", "ozon"]
+    .map((key) => {
+      const shop = shops[key];
+      const url = shop.search ? shop.search + query : shop.url;
+      return `<a class="button" href="${url}" target="_blank" rel="noopener">${shop.name} ↗</a>`;
+    })
     .join("");
   popup.innerHTML = `
     ${picture(item)}
@@ -198,11 +217,11 @@ document.fonts.ready.then(refreshFilters); // после загрузки шри
 refreshFilters();
 
 // Карточки магазинов с превью сайтов
-document.querySelector("#shops").innerHTML = Object.values(shops)
-  .map((shop) => `
-    <a class="card glass button" href="${shop.url}" target="_blank" rel="noopener">
-      <span class="picture"><img src="${preview(shop.url)}" alt="Превью сайта" loading="lazy"></span>
-      <b>${shop.name}</b><small>${shop.about}</small>
+document.querySelector("#shops").innerHTML = Object.entries(shops)
+  .map(([key, shop]) => `
+    <a class="shop glass button" href="${shop.url}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24">${icons[key]}</svg>
+      <span><b>${shop.name}</b><small>${shop.about}</small></span>
     </a>`)
   .join("");
 
