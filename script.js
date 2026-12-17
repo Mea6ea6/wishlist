@@ -115,6 +115,7 @@ function openPopup(item, card) {
   popup.showModal();
   openedFrom = card;
   fly(false);
+  card.style.visibility = "hidden"; // в списке остаётся пустое место
 }
 
 // ===== ПОЛЁТ КАРТОЧКИ =====
@@ -127,10 +128,10 @@ function fly(back) {
   const to = popup.getBoundingClientRect();
   const inCard = {
     translate: `${from.left + from.width / 2 - to.left - to.width / 2}px ${from.top + from.height / 2 - to.top - to.height / 2}px`,
-    scale: from.width / to.width,
-    opacity: .3,
+    scale: `${from.width / to.width} ${from.height / to.height}`, // ровно размер карточки
+    opacity: 1,
   };
-  const inCenter = { translate: "0px 0px", scale: 1, opacity: 1 };
+  const inCenter = { translate: "0px 0px", scale: "1 1", opacity: 1 };
   return popup.animate(back ? [inCenter, inCard] : [inCard, inCenter], {
     duration: back ? 250 : 450,
     easing: back ? "ease-in" : "cubic-bezier(.2, 1.2, .35, 1)", // чуть перелетает и садится
@@ -139,6 +140,7 @@ function fly(back) {
 }
 
 function closePopup() {
+  popup.classList.add("closing"); // затемнение начинает гаснуть
   const animation = fly(true);
   if (!animation) return popup.close();
   animation.onfinish = () => {
@@ -146,6 +148,12 @@ function closePopup() {
     animation.cancel();
   };
 }
+
+// Когда попап закрылся, возвращаем карточку на место
+popup.addEventListener("close", () => {
+  popup.classList.remove("closing");
+  openedFrom.style.visibility = "";
+});
 
 // Клавиша Esc тоже закрывает с анимацией
 popup.addEventListener("cancel", (event) => {
