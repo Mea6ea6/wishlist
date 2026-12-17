@@ -160,3 +160,31 @@ function askMotion() {
   start = null;
   if (!calm) window.DeviceOrientationEvent?.requestPermission?.().catch(() => {});
 }
+
+// ===== ТАЙМЕР ДО ДНЯ РОЖДЕНИЯ =====
+const timer = document.querySelector("#timer");
+
+function showTimer() {
+  const now = Date.now();
+  // Считаем по ереванскому времени (+04:00)
+  const birthday = (year) => Date.parse(`${year}-01-08T00:00:00+04:00`);
+  let year = new Date(now).getFullYear();
+  const day = 24 * 60 * 60 * 1000;
+  if (now >= birthday(year) + day) year++; // в этом году уже прошёл
+
+  const left = birthday(year) - now;
+  if (left <= 0) {
+    timer.innerHTML = `<b>Сегодня! 🎉</b>`;
+    return;
+  }
+  const parts = [
+    [Math.floor(left / day), "дн"],
+    [Math.floor(left / 3600000) % 24, "ч"],
+    [Math.floor(left / 60000) % 60, "мин"],
+    [Math.floor(left / 1000) % 60, "сек"],
+  ];
+  timer.innerHTML = parts.map(([n, word]) => `<span><b>${n}</b>${word}</span>`).join("");
+}
+
+showTimer();
+setInterval(showTimer, 1000); // обновляем каждую секунду

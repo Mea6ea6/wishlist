@@ -139,3 +139,10 @@ dialog {
 
 header p b { color: var(--text); }
 header p:first-of-type { margin-bottom: 0; }
+
+/* Таймер до дня рождения */
+#birthday { max-width: 480px; padding: 16px; margin-bottom: 16px; border-radius: 24px; }
+#birthday p { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+#timer { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
+#timer span { display: flex; flex-direction: column; align-items: center; min-width: 56px; color: var(--muted); font-size: 12px; }
+#timer b { color: var(--text); font-size: 32px; letter-spacing: -.03em; }
