@@ -197,12 +197,23 @@ header .note { max-width: 480px; margin: 16px 0 24px; line-height: 1.5; }
 .note ul { padding-left: 18px; color: var(--muted); }
 .note li { margin-top: 6px; }
 .note b { color: var(--text); }
-.note summary { display: flex; justify-content: space-between; font-weight: 800; cursor: pointer; list-style: none; }
-.note summary::-webkit-details-marker { display: none; }
-.note summary::after { content: "+"; font-size: 20px; line-height: 1; transition: rotate .25s; }
-.note[open] summary::after { rotate: 45deg; }
-.note[open] ul { margin-top: 8px; animation: unfold .25s ease-out; }
-@keyframes unfold { from { opacity: 0; translate: 0 -8px; } }
+.note label { display: flex; justify-content: space-between; align-items: center; font-weight: 800; cursor: pointer; }
+
+/* Свой чекбокс */
+.note input { appearance: none; -webkit-appearance: none; position: relative; width: 24px; height: 24px; border-radius: 8px;
+  background: var(--shadow); cursor: pointer; transition: background-color .25s, scale .15s; }
+.note input::after { content: ""; position: absolute; left: 9px; top: 5px; width: 4px; height: 10px; /* галочка из двух сторон рамки */
+  border: solid var(--bg); border-width: 0 2.5px 2.5px 0; rotate: 45deg; scale: 0; transition: scale .25s cubic-bezier(.3, 1.8, .5, 1); }
+.note input:checked { background: var(--text); }
+.note input:checked::after { scale: 1; }
+.note label:active input { scale: .85; }
+
+/* Плавное раскрытие: строка сетки растёт от 0 до высоты списка */
+.fold { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+  transition: grid-template-rows .4s ease, opacity .3s, visibility .4s; }
+.fold > div { overflow: hidden; }
+.note:has(input:checked) .fold { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+.note ul { padding-top: 8px; }
 
 /* Заголовок по центру: «Вишлист» маленький, имя большое */
 h1 { display: flex; flex-direction: column; align-items: center; text-align: center; }
