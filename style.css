@@ -6,6 +6,7 @@
   --glass: rgba(255, 255, 255, .55);
   --shine: rgba(255, 255, 255, .9);
   --shadow: rgba(0, 0, 0, .12);
+  --edge: rgba(0, 0, 0, .28);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -15,6 +16,7 @@
     --glass: rgba(255, 255, 255, .09);
     --shine: rgba(255, 255, 255, .18);
     --shadow: rgba(0, 0, 0, .5);
+    --edge: rgba(0, 0, 0, .85);
   }
 }
 
@@ -63,19 +65,38 @@ button, .button {
 }
 button:active, .button:active { transform: scale(.96); }
 
-nav {
+/* Фильтры: стеклянная полоса, внутри прокручиваемый ряд кнопок */
+#filtersBox {
+  background: color-mix(in srgb, var(--bg) 88%, transparent); /* плотнее обычного стекла, чтобы текст читался */
   position: sticky;
   top: 8px;
   z-index: 1;
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  padding: 6px;
   margin-bottom: 16px;
   border-radius: 99px;
+  overflow: hidden;
 }
-nav button { padding: 10px 16px; border-radius: 99px; background: transparent; white-space: nowrap; }
-nav button.active { background: var(--text); color: var(--bg); }
+nav { position: relative; display: flex; gap: 4px; overflow-x: auto; padding: 6px; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav button { position: relative; padding: 10px 16px; border-radius: 99px; background: transparent; white-space: nowrap; color: #fff; mix-blend-mode: difference; } /* difference: текст сам темнеет на белой капле */
+
+/* Капля под выбранной кнопкой, двигает её script.js */
+.pill { position: absolute; top: 6px; bottom: 6px; left: 0; border-radius: 99px; background: var(--text); }
+
+/* Тени по краям: видно, что сбоку есть ещё кнопки */
+#filtersBox::before, #filtersBox::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 48px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .25s;
+}
+#filtersBox::before { left: 0; background: linear-gradient(to right, var(--edge), transparent); }
+#filtersBox::after { right: 0; background: linear-gradient(to left, var(--edge), transparent); }
+#filtersBox.more-left::before, #filtersBox.more-right::after { opacity: 1; }
 
 /* Сетка карточек */
 #cards, #shops {
@@ -113,8 +134,6 @@ dialog {
   margin: auto;
 }
 dialog::backdrop { background: rgba(0, 0, 0, .35); }
-dialog[open] { animation: pop .2s ease-out; }
-@keyframes pop { from { opacity: 0; transform: scale(.94); } }
 
 dialog h3 { font-size: 24px; margin: 16px 0 8px; }
 dialog p { color: var(--muted); line-height: 1.5; }

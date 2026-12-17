@@ -59,6 +59,7 @@ const items = [
 const cards = document.querySelector("#cards");
 const filters = document.querySelector("#filters");
 const popup = document.querySelector("#popup");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; // «уменьшение движения» в настройках
 
 // Превью сайта: бесплатный сервис делает скриншот по ссылке
 const preview = (url) => `https://s.wordpress.com/mshots/v1/${encodeURIComponent(url)}?w=600`;
@@ -76,12 +77,12 @@ function showCards(category) {
       const card = document.createElement("button");
       card.className = "card glass";
       card.innerHTML = `${picture(item)}<b>${item.name}</b><small>${item.cat}</small>`;
-      card.onclick = () => openPopup(item);
+      card.onclick = () => openPopup(item, card);
       cards.append(card);
     });
 }
 
-function openPopup(item) {
+function openPopup(item, card) {
   askMotion();
   const links = item.shops
     .map((key) => `<a class="button" href="${shops[key].url}" target="_blank" rel="noopener">${shops[key].name} ↗</a>`)
@@ -91,30 +92,110 @@ function openPopup(item) {
     <h3>${item.name}</h3>
     <p>${item.about}</p>
     <div class="links">${links}<button class="close">Закрыть</button></div>`;
-  popup.querySelector(".close").onclick = () => popup.close();
+  popup.querySelector(".close").onclick = closePopup;
   popup.showModal();
+  openedFrom = card;
+  fly(false);
 }
+
+// ===== ПОЛЁТ КАРТОЧКИ =====
+let openedFrom = null; // карточка, из которой вылетел попап
+
+// Из карточки в центр, а при back = true обратно
+function fly(back) {
+  if (calm) return null;
+  const from = openedFrom.getBoundingClientRect();
+  const to = popup.getBoundingClientRect();
+  const inCard = {
+    translate: `${from.left + from.width / 2 - to.left - to.width / 2}px ${from.top + from.height / 2 - to.top - to.height / 2}px`,
+    scale: from.width / to.width,
+    opacity: .3,
+  };
+  const inCenter = { translate: "0px 0px", scale: 1, opacity: 1 };
+  return popup.animate(back ? [inCenter, inCard] : [inCard, inCenter], {
+    duration: back ? 250 : 450,
+    easing: back ? "ease-in" : "cubic-bezier(.2, 1.2, .35, 1)", // чуть перелетает и садится
+    fill: back ? "forwards" : "none",
+  });
+}
+
+function closePopup() {
+  const animation = fly(true);
+  if (!animation) return popup.close();
+  animation.onfinish = () => {
+    popup.close();
+    animation.cancel();
+  };
+}
+
+// Клавиша Esc тоже закрывает с анимацией
+popup.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closePopup();
+});
 
 // Клик мимо попапа закрывает его
 popup.addEventListener("click", (event) => {
   const box = popup.getBoundingClientRect();
   const outside = event.clientX < box.left || event.clientX > box.right ||
                   event.clientY < box.top || event.clientY > box.bottom;
-  if (event.target === popup && outside) popup.close();
+  if (event.target === popup && outside) closePopup();
 });
 
 // Кнопки фильтров
+const filtersBox = document.querySelector("#filtersBox");
+const pill = document.createElement("span");
+pill.className = "pill";
+filters.append(pill);
+
 ["Всё", ...new Set(items.map((item) => item.cat))].forEach((category) => {
   const button = document.createElement("button");
   button.textContent = category;
   button.onclick = () => {
-    filters.querySelector(".active").classList.remove("active");
+    const old = filters.querySelector(".active");
+    old.classList.remove("active");
     button.classList.add("active");
+    movePill(old, button);
     showCards(category);
+    // Подкручиваем ряд, чтобы выбранная кнопка оказалась посередине
+    filters.scrollTo({ left: button.offsetLeft - (filters.clientWidth - button.offsetWidth) / 2, behavior: "smooth" });
   };
   filters.append(button);
 });
-filters.firstChild.classList.add("active");
+
+// Ставим каплю под кнопку. Если есть старая кнопка, капля перетекает от неё
+function movePill(from, to) {
+  const place = (el) => ({ left: `${el.offsetLeft}px`, width: `${el.offsetWidth}px` });
+  Object.assign(pill.style, place(to));
+  if (!from || calm) return;
+
+  // Середина пути: капля растянута от старой кнопки до новой и стала тоньше
+  const left = Math.min(from.offsetLeft, to.offsetLeft);
+  const right = Math.max(from.offsetLeft + from.offsetWidth, to.offsetLeft + to.offsetWidth);
+  pill.animate([
+    { ...place(from), transform: "scaleY(1)" },
+    { left: `${left}px`, width: `${right - left}px`, transform: "scaleY(.7)", offset: .4 },
+    { ...place(to), transform: "scaleY(1.12)", offset: .8 },
+    { ...place(to), transform: "scaleY(1)" },
+  ], { duration: 500, easing: "ease-in-out" });
+}
+
+// Показываем тени только с той стороны, где есть что прокрутить
+function showEdges() {
+  filtersBox.classList.toggle("more-left", filters.scrollLeft > 2);
+  filtersBox.classList.toggle("more-right", filters.scrollLeft < filters.scrollWidth - filters.clientWidth - 2);
+}
+filters.addEventListener("scroll", showEdges);
+
+const first = filters.querySelector("button");
+first.classList.add("active");
+function refreshFilters() {
+  movePill(null, filters.querySelector(".active"));
+  showEdges();
+}
+window.addEventListener("resize", refreshFilters);
+document.fonts.ready.then(refreshFilters); // после загрузки шрифта ширина кнопок меняется
+refreshFilters();
 
 // Карточки магазинов с превью сайтов
 document.querySelector("#shops").innerHTML = Object.values(shops)
@@ -128,7 +209,6 @@ document.querySelector("#shops").innerHTML = Object.values(shops)
 showCards("Всё");
 
 // ===== ОБЪЁМНЫЙ ПОПАП =====
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; // «уменьшение движения» в настройках
 let start = null; // как держали телефон, когда открыли попап
 
 // Наклоняем попап: x и y — числа от -1 до 1
