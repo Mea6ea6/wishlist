@@ -1,0 +1,127 @@
+// ===== МАГАЗИНЫ =====
+const shops = {
+  hobbyGames: { name: "Hobby Games Армения", about: "Настолки, доставка по Армении", url: "https://hobbygames.am/nastolnie" },
+  hobbyAm:    { name: "Hobby.am", about: "Настолки и Funko Pop в Ереване", url: "https://hobby.am/en/" },
+  funko:      { name: "Funko (официальный)", about: "Пример: фигурки Baldur's Gate", url: "https://funko.com/fandoms/video-games/baldurs-gate" },
+  reyma:      { name: "Reyma", about: "Представитель LEGO в Армении", url: "http://www.reyma.am" },
+  lego:       { name: "LEGO (официальный)", about: "Коллекция Botanicals", url: "https://www.lego.com/adults-welcome/botanical-collection" },
+  dice:       { name: "GameFancy (Etsy)", about: "Мешочки и лотки для кубиков", url: "https://www.etsy.com/shop/GameFancy" },
+};
+
+// ===== ПОДАРКИ =====
+// Чтобы добавить подарок, скопируй одну строку и поменяй текст.
+// Своя картинка: добавь в строку  img: "images/dice.jpg"
+const items = [
+  // Аксессуары
+  { cat: "Аксессуары", icon: "🎲", name: "Кубики для D&D", about: "Наборы из 7 кубиков разной формы для ролевых игр.", shops: ["hobbyGames", "dice"] },
+  { cat: "Аксессуары", icon: "🏰", name: "Башня для кубиков", about: "Бросаешь кубик сверху, он катится по ступенькам и выпадает внизу. Подойдут и лотки.", shops: ["dice", "hobbyGames"] },
+  { cat: "Аксессуары", icon: "🗂️", name: "Органайзеры и холдеры", about: "Вставки в коробки, держатели карт, коврики и любые мелочи для настолок.", shops: ["hobbyGames", "hobbyAm"] },
+  { cat: "Аксессуары", icon: "👕", name: "Майка XXXL", about: "Прикольный принт, размер XXXL: люблю оверсайз.", shops: [] },
+  { cat: "Аксессуары", icon: "🔑", name: "Брелки", about: "По тем же вселенным, что и фигурки Funko.", shops: ["hobbyAm"] },
+  { cat: "Аксессуары", icon: "👜", name: "Шопер", about: "Прикольный и желательно объёмный.", shops: [] },
+
+  // Funko Pop
+  { cat: "Funko Pop", icon: "🧙", name: "Baldur's Gate 3", about: "Персонажи ролевой игры по миру D&D.", shops: ["funko", "hobbyAm"] },
+  { cat: "Funko Pop", icon: "⭐", name: "JoJo's Bizarre Adventure", about: "Персонажи аниме «Невероятные приключения ДжоДжо».", shops: ["hobbyAm"] },
+  { cat: "Funko Pop", icon: "🧪", name: "Breaking Bad", about: "Персонажи сериала «Во все тяжкие».", shops: ["hobbyAm"] },
+  { cat: "Funko Pop", icon: "⚖️", name: "Better Call Saul", about: "Персонажи сериала «Лучше звоните Солу».", shops: ["hobbyAm"] },
+  { cat: "Funko Pop", icon: "🔪", name: "Хорроры и маньяки", about: "«Крик», Resident Evil и другие ужастики.", shops: ["hobbyAm"] },
+  { cat: "Funko Pop", icon: "🎨", name: "Серия Artists", about: "Фигурки из серии Artists.", shops: ["hobbyAm"] },
+  { cat: "Funko Pop", icon: "⚽", name: "Jude Bellingham", about: "Фигурка футболиста.", shops: ["hobbyAm"] },
+
+  // Дополнения
+  { cat: "Дополнения", icon: "🌙", name: "Диксит", about: "Любые дополнительные колоды.", shops: ["hobbyGames", "hobbyAm"] },
+  { cat: "Дополнения", icon: "💭", name: "Имаджинариум", about: "Любые дополнительные колоды.", shops: ["hobbyAm", "hobbyGames"] },
+  { cat: "Дополнения", icon: "🐙", name: "Ужас Аркхэма", about: "Карточная игра. Любые дополнения, кроме «Роковые съёмки».", shops: ["hobbyGames"] },
+  { cat: "Дополнения", icon: "🧩", name: "Каркассон", about: "Кроме «Башня», «Купцы и зодчие», «Холмы и овцы».", shops: ["hobbyGames"] },
+  { cat: "Дополнения", icon: "🚂", name: "Билет на поезд", about: "Кроме «Азия» и «Индия».", shops: ["hobbyGames"] },
+  { cat: "Дополнения", icon: "⚔️", name: "Манчкин: дополнения", about: "Кроме «Принцессы» и «Котэ».", shops: ["hobbyGames"] },
+  { cat: "Дополнения", icon: "🔮", name: "Эпические схватки магов", about: "Дополнения к игре про дуэли волшебников.", shops: ["hobbyGames"] },
+  { cat: "Дополнения", icon: "🦊", name: "Root", about: "Дополнения к стратегии про борьбу лесных зверей.", shops: ["hobbyGames"] },
+
+  // Настольные игры
+  { cat: "Игры", icon: "🗡️", name: "Манчкин", about: "Любой, кроме «Вампирский», «Стимпанк», «ДнД» и «Пупсы».", shops: ["hobbyGames", "hobbyAm"] },
+  { cat: "Игры", icon: "🕯️", name: "Ужас Аркхэма: второй набор", about: "Кооперативная карточная игра. Второй базовый набор нужен, чтобы играть вчетвером.", shops: ["hobbyGames"] },
+  { cat: "Игры", icon: "🚨", name: "Кризис: Святилище", about: "Настольная игра.", shops: ["hobbyGames"] },
+  { cat: "Игры", icon: "🌾", name: "Catan", about: "Стратегия: собираешь ресурсы и строишь поселения.", shops: ["hobbyGames"] },
+  { cat: "Игры", icon: "🏛️", name: "Комитет", about: "Настольная игра для компании.", shops: ["hobbyGames"] },
+  { cat: "Игры", icon: "🧙‍♂️", name: "Эпические схватки магов", about: "Любая часть, кроме «Битва на горе Черепламени».", shops: ["hobbyGames"] },
+  { cat: "Игры", icon: "☢️", name: "Бункер", about: "Версия «Бункер-Б»: спорим, кто достоин места в убежище.", shops: ["hobbyGames"] },
+
+  // LEGO
+  { cat: "LEGO 18+", icon: "🏙️", name: "Icons", about: "Здания и крупные модели в чёрной коробке 18+. Любой набор.", shops: ["reyma", "lego"] },
+  { cat: "LEGO 18+", icon: "🌸", name: "Botanicals", about: "Цветы и растения. Любой набор.", shops: ["lego", "reyma"] },
+  { cat: "LEGO 18+", icon: "🗼", name: "Architecture", about: "Архитектура. Любой набор.", shops: ["reyma", "lego"] },
+  { cat: "LEGO 18+", icon: "💡", name: "Ideas", about: "Если попадётся в такой же взрослой чёрной коробке.", shops: ["reyma", "lego"] },
+];
+
+// ===== КОД =====
+const cards = document.querySelector("#cards");
+const filters = document.querySelector("#filters");
+const popup = document.querySelector("#popup");
+
+// Превью сайта: бесплатный сервис делает скриншот по ссылке
+const preview = (url) => `https://s.wordpress.com/mshots/v1/${encodeURIComponent(url)}?w=600`;
+
+// Картинка карточки: своя, если указана, иначе значок
+const picture = (item) =>
+  `<span class="picture">${item.img ? `<img src="${item.img}" alt="">` : `<span>${item.icon}</span>`}</span>`;
+
+// Рисуем карточки выбранной категории
+function showCards(category) {
+  cards.innerHTML = "";
+  items
+    .filter((item) => category === "Всё" || item.cat === category)
+    .forEach((item) => {
+      const card = document.createElement("button");
+      card.className = "card glass";
+      card.innerHTML = `${picture(item)}<b>${item.name}</b><small>${item.cat}</small>`;
+      card.onclick = () => openPopup(item);
+      cards.append(card);
+    });
+}
+
+function openPopup(item) {
+  const links = item.shops
+    .map((key) => `<a class="button" href="${shops[key].url}" target="_blank" rel="noopener">${shops[key].name} ↗</a>`)
+    .join("");
+  popup.innerHTML = `
+    ${picture(item)}
+    <h3>${item.name}</h3>
+    <p>${item.about}</p>
+    <div class="links">${links}<button class="close">Закрыть</button></div>`;
+  popup.querySelector(".close").onclick = () => popup.close();
+  popup.showModal();
+}
+
+// Клик мимо попапа закрывает его
+popup.addEventListener("click", (event) => {
+  const box = popup.getBoundingClientRect();
+  const outside = event.clientX < box.left || event.clientX > box.right ||
+                  event.clientY < box.top || event.clientY > box.bottom;
+  if (event.target === popup && outside) popup.close();
+});
+
+// Кнопки фильтров
+["Всё", ...new Set(items.map((item) => item.cat))].forEach((category) => {
+  const button = document.createElement("button");
+  button.textContent = category;
+  button.onclick = () => {
+    filters.querySelector(".active").classList.remove("active");
+    button.classList.add("active");
+    showCards(category);
+  };
+  filters.append(button);
+});
+filters.firstChild.classList.add("active");
+
+// Карточки магазинов с превью сайтов
+document.querySelector("#shops").innerHTML = Object.values(shops)
+  .map((shop) => `
+    <a class="card glass button" href="${shop.url}" target="_blank" rel="noopener">
+      <span class="picture"><img src="${preview(shop.url)}" alt="Превью сайта" loading="lazy"></span>
+      <b>${shop.name}</b><small>${shop.about}</small>
+    </a>`)
+  .join("");
+
+showCards("Всё");
