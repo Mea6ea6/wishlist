@@ -82,6 +82,7 @@ function showCards(category) {
 }
 
 function openPopup(item) {
+  askMotion();
   const links = item.shops
     .map((key) => `<a class="button" href="${shops[key].url}" target="_blank" rel="noopener">${shops[key].name} ↗</a>`)
     .join("");
@@ -125,3 +126,37 @@ document.querySelector("#shops").innerHTML = Object.values(shops)
   .join("");
 
 showCards("Всё");
+
+// ===== ОБЪЁМНЫЙ ПОПАП =====
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; // «уменьшение движения» в настройках
+let start = null; // как держали телефон, когда открыли попап
+
+// Наклоняем попап: x и y — числа от -1 до 1
+function tilt(x, y) {
+  if (calm) return;
+  const limit = (n) => Math.max(-1, Math.min(1, n));
+  popup.style.setProperty("--x", limit(x));
+  popup.style.setProperty("--y", limit(y));
+}
+
+// Палец или мышь: чем дальше от центра, тем сильнее наклон
+popup.addEventListener("pointermove", (event) => {
+  const box = popup.getBoundingClientRect();
+  tilt((event.clientX - box.left) / box.width * 2 - 1,
+       (event.clientY - box.top) / box.height * 2 - 1);
+});
+["pointerup", "pointercancel", "pointerleave", "close"].forEach((name) =>
+  popup.addEventListener(name, () => tilt(0, 0)));
+
+// Наклон телефона: сравниваем с тем положением, в котором открыли
+window.addEventListener("deviceorientation", (event) => {
+  if (!popup.open || event.gamma === null) return;
+  start = start || { beta: event.beta, gamma: event.gamma };
+  tilt((event.gamma - start.gamma) / 20, (event.beta - start.beta) / 20);
+});
+
+// iPhone даёт датчики наклона только с разрешения и только после нажатия
+function askMotion() {
+  start = null;
+  if (!calm) window.DeviceOrientationEvent?.requestPermission?.().catch(() => {});
+}

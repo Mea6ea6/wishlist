@@ -124,3 +124,15 @@ dialog p { color: var(--muted); line-height: 1.5; }
 /* Карточка магазина — это ссылка: сохраняем форму карточки */
 a.card { padding: 8px 8px 14px; border-radius: 24px; background: var(--glass); }
 a.card:hover { background: var(--shine); }
+
+/* Объёмный попап: --x и --y меняет script.js */
+dialog {
+  --x: 0;
+  --y: 0;
+  transform: perspective(700px) rotateX(calc(var(--y) * -8deg)) rotateY(calc(var(--x) * 8deg));
+  transition: transform .15s ease-out;
+  /* блик, который двигается вместе с наклоном */
+  background-image: radial-gradient(circle at calc(50% + var(--x) * 50%) calc(25% + var(--y) * 40%), var(--shine), transparent 55%);
+  touch-action: none;
+}
+@media (max-height: 600px) { dialog { touch-action: auto; } }
