@@ -304,3 +304,10 @@ function showTimer() {
 
 showTimer();
 setInterval(showTimer, 1000); // обновляем каждую секунду
+
+// ===== КНОПКА ТЕМЫ =====
+document.querySelector("#theme").onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", root.dataset.theme); } catch {} // запоминаем выбор
+};

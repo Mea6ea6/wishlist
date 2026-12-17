@@ -1,23 +1,24 @@
-/* Цвета. Тема сама подстраивается под телефон: светлая или тёмная */
+/* Цвета. Сначала тема как на телефоне, дальше её меняет кнопка в углу */
 :root {
   --bg: #ececee;
   --text: #161618;
   --muted: #5c5c63;
   --glass: rgba(255, 255, 255, .55);
   --shine: rgba(255, 255, 255, .9);
+  --popup: rgba(250, 250, 252, .92);
   --shadow: rgba(0, 0, 0, .12);
   --edge: rgba(0, 0, 0, .28);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e0e10;
-    --text: #f2f2f4;
-    --muted: #a5a5ad;
-    --glass: rgba(255, 255, 255, .09);
-    --shine: rgba(255, 255, 255, .18);
-    --shadow: rgba(0, 0, 0, .5);
-    --edge: rgba(0, 0, 0, .85);
-  }
+:root[data-theme="dark"] {
+  --bg: #0e0e10;
+  --text: #f2f2f4;
+  --muted: #a5a5ad;
+  --glass: rgba(255, 255, 255, .09);
+  --shine: rgba(255, 255, 255, .18);
+  --shadow: rgba(0, 0, 0, .5);
+  --edge: rgba(0, 0, 0, .85);
+  --popup: rgba(52, 52, 58, .92);
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -133,7 +134,7 @@ dialog {
   margin: auto;
 }
 /* Затемнение фона: плавно появляется и гаснет */
-dialog::backdrop { background: rgba(0, 0, 0, .65); }
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
 dialog[open]::backdrop { animation: dim .35s ease-out; }
 dialog.closing::backdrop { animation: undim .25s ease-in forwards; }
 @keyframes dim { from { opacity: 0; } }
@@ -179,9 +180,7 @@ header > p:first-of-type { margin-bottom: 0; }
 }
 @keyframes shine { from { background-position: 100% 0; } to { background-position: -66.6% 0; } }
 @media (prefers-reduced-motion: reduce) { .name { animation: none; background-position: 50% 0; } }
-@media (prefers-color-scheme: dark) {
-  .name { background-image: linear-gradient(110deg, var(--text) 20%, #8d8d96 40%, #d4d4dc 50%, #8d8d96 60%, var(--text) 80%); }
-}
+:root[data-theme="dark"] .name { background-image: linear-gradient(110deg, var(--text) 20%, #8d8d96 40%, #d4d4dc 50%, #8d8d96 60%, var(--text) 80%); }
 
 /* Маленькие карточки магазинов: значок слева, текст справа */
 #shops { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
@@ -192,7 +191,7 @@ header > p:first-of-type { margin-bottom: 0; }
 .shop b { font-size: 13px; }
 .shop small { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.3; }
 .shop.button { padding: 10px; border-radius: 18px; background: var(--glass); }
-dialog.glass { background-color: color-mix(in srgb, var(--bg) 82%, transparent); } /* плотнее, чтобы на тёмном фоне не серело */
+dialog.glass { background-color: var(--popup); } /* светлее фона, чтобы попап хорошо читался */
 header .note { padding: 14px 16px; border-radius: 20px; font-size: 14px; }
 header .note { max-width: 480px; margin: 16px 0 24px; line-height: 1.5; }
 .note ul { padding-left: 18px; color: var(--muted); }
@@ -209,3 +208,14 @@ header .note { max-width: 480px; margin: 16px 0 24px; line-height: 1.5; }
 h1 { display: flex; flex-direction: column; align-items: center; text-align: center; }
 h1 .title { font-size: clamp(28px, 8vw, 48px); letter-spacing: -.02em; }
 h1 .name { --letters: 5; font-size: min(26vw, 150vw / var(--letters), 180px); line-height: 1.05; }
+
+/* Круглая кнопка темы в правом верхнем углу */
+#theme { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+#theme svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* В светлой теме на кнопке луна, в тёмной солнце */
+#theme .sun, :root[data-theme="dark"] #theme .moon { display: none; }
+:root[data-theme="dark"] #theme .sun { display: block; }
+body { position: relative; padding-top: 72px; }
+/* В тёмном попапе картинка и кнопки тоже светлее */
+:root[data-theme="dark"] dialog .picture, :root[data-theme="dark"] dialog .button,
+:root[data-theme="dark"] dialog .close { background: rgba(255, 255, 255, .12); }
