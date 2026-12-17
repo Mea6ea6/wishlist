@@ -136,3 +136,6 @@ dialog {
   touch-action: none;
 }
 @media (max-height: 600px) { dialog { touch-action: auto; } }
+
+header p b { color: var(--text); }
+header p:first-of-type { margin-bottom: 0; }
