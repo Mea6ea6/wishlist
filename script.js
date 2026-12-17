@@ -1,3 +1,12 @@
+// ===== ЧЕЙ ВИШЛИСТ =====
+// Имя в родительном падеже: «Вишлист (кого?) Игоря». Поменяй здесь.
+const ownerName = "Игоря";
+
+const nameBox = document.querySelector(".name");
+nameBox.textContent = ownerName;
+nameBox.style.setProperty("--letters", ownerName.length); // длинное имя уменьшится и влезет
+document.title = `Вишлист ${ownerName}`;
+
 // ===== МАГАЗИНЫ =====
 const shops = {
   hobbyGames: { name: "Hobby Games Армения", about: "Настолки, доставка по Армении", url: "https://hobbygames.am/nastolnie" },

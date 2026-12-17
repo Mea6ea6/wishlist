@@ -204,3 +204,8 @@ header .note { max-width: 480px; margin: 16px 0 24px; line-height: 1.5; }
 .note[open] summary::after { rotate: 45deg; }
 .note[open] ul { margin-top: 8px; animation: unfold .25s ease-out; }
 @keyframes unfold { from { opacity: 0; translate: 0 -8px; } }
+
+/* Заголовок по центру: «Вишлист» маленький, имя большое */
+h1 { display: flex; flex-direction: column; align-items: center; text-align: center; }
+h1 .title { font-size: clamp(28px, 8vw, 48px); letter-spacing: -.02em; }
+h1 .name { --letters: 5; font-size: min(26vw, 150vw / var(--letters), 180px); line-height: 1.05; }
