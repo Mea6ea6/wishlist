@@ -7,75 +7,79 @@ nameBox.textContent = ownerName;
 nameBox.style.setProperty("--letters", ownerName.length); // длинное имя уменьшится и влезет
 document.title = `Вишлист ${ownerName}`;
 
+// ===== БРОНИРОВАНИЕ =====
+// Адрес мини-бэкенда (папка api на Vercel). Пока пусто, кнопки брони скрыты.
+const apiUrl = "";
+
 // ===== МАГАЗИНЫ =====
+// Порядок как здесь. Это не прямые ссылки на товар: просто места, где такое обычно бывает.
 const shops = {
+  wb:         { name: "Wildberries", about: "Маркетплейс", url: "https://www.wildberries.am" },
+  ozon:       { name: "Ozon", about: "Маркетплейс", url: "https://ozon.am" },
   hobbyGames: { name: "Hobby Games Армения", about: "Настолки, доставка по Армении", url: "https://hobbygames.am/nastolnie" },
   hobbyAm:    { name: "Hobby.am", about: "Настолки и Funko Pop в Ереване", url: "https://hobby.am/en/" },
-  funko:      { name: "Funko (официальный)", about: "Пример: фигурки Baldur's Gate", url: "https://funko.com/fandoms/video-games/baldurs-gate" },
   reyma:      { name: "Reyma", about: "Представитель LEGO в Армении", url: "http://www.reyma.am" },
-  lego:       { name: "LEGO (официальный)", about: "Коллекция Botanicals", url: "https://www.lego.com/adults-welcome/botanical-collection" },
-  dice:       { name: "GameFancy (Etsy)", about: "Мешочки и лотки для кубиков", url: "https://www.etsy.com/shop/GameFancy" },
-  wb:         { name: "Wildberries", about: "Маркетплейс", url: "https://www.wildberries.am", search: "https://www.wildberries.am/catalog/0/search.aspx?search=" },
-  ozon:       { name: "Ozon", about: "Маркетплейс", url: "https://ozon.am", search: "https://ozon.am/search/?text=" },
+  begemotik:  { name: "Бегемотик", about: "Сеть магазинов игрушек в Армении", url: "https://begemotik.am" },
 };
 
 // Свои значки магазинов: только линии, рисуются цветом текста
 const icons = {
-  hobbyGames: '<circle cx="12" cy="6" r="3"/><path d="M9 10h6l5 4-2 2-3-1 3 6h-4l-2-3-2 3H6l3-6-3 1-2-2z"/>', // фишка-человечек
-  hobbyAm: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.01M12 12h.01M15.5 15.5h.01"/>', // кубик
-  funko: '<rect x="5" y="3" width="14" height="11" rx="5"/><path d="M9 9h.01M15 9h.01M9 14v7M15 14v7M9 17h6"/>', // фигурка
-  reyma: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M6 9V5h4v4M14 9V5h4v4"/>', // кирпичик
-  lego: '<path d="M4 20h16M6 20v-6h12v6M9 14V8h6v6M12 8V4"/>', // постройка из блоков
-  dice: '<path d="M9 7 7 3h10l-2 4M9 7h6c3 3 5 6 5 9a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5c0-3 2-6 5-9z"/>', // мешочек
   wb: '<path d="M5 8h14l-1 13H6zM9 11V7a3 3 0 0 1 6 0v4"/>', // пакет с покупками
   ozon: '<path d="m12 3 9 4.500v9L12 21l-9-4.500v-9zM3 7.500l9 4.500 9-4.500M12 12v9"/>', // посылка
+  hobbyGames: '<circle cx="12" cy="6" r="3"/><path d="M9 10h6l5 4-2 2-3-1 3 6h-4l-2-3-2 3H6l3-6-3 1-2-2z"/>', // фишка-человечек
+  hobbyAm: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.500 8.500h.01M12 12h.01M15.500 15.500h.01"/>', // кубик
+  reyma: '<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M6 9V5h4v4M14 9V5h4v4"/>', // кирпичик
+  begemotik: '<ellipse cx="12" cy="14" rx="8" ry="6"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="7" r="2"/><path d="M9 14h.01M15 14h.01M9 17.500h6"/>', // бегемот
 };
 
 // ===== ПОДАРКИ =====
 // Чтобы добавить подарок, скопируй одну строку и поменяй текст.
+// tags: слова через пробел, на карточке станут хэштегами. Первый хэштег (категорию) добавляется сам.
 // Своя картинка: добавь в строку  img: "images/dice.jpg"
+const tiers = { "Аксессуары": "аксессуары", "Funko Pop": "funko_pop", "Дополнения": "дополнение", "Игры": "настолка", "LEGO 18+": "lego_18плюс" };
+
 const items = [
   // Аксессуары
-  { cat: "Аксессуары", icon: "🎲", name: "Кубики для D&D", about: "Наборы из 7 кубиков разной формы для ролевых игр.", shops: ["hobbyGames", "dice"] },
-  { cat: "Аксессуары", icon: "🏰", name: "Башня для кубиков", about: "Бросаешь кубик сверху, он катится по ступенькам и выпадает внизу. Подойдут и лотки.", shops: ["dice", "hobbyGames"] },
-  { cat: "Аксессуары", icon: "🗂️", name: "Органайзеры и холдеры", about: "Вставки в коробки, держатели карт, коврики и любые мелочи для настолок.", shops: ["hobbyGames", "hobbyAm"] },
-  { cat: "Аксессуары", icon: "👕", name: "Майка XXXL", about: "Прикольный принт, размер XXXL: люблю оверсайз.", shops: [] },
-  { cat: "Аксессуары", icon: "🔑", name: "Брелки", about: "По тем же вселенным, что и фигурки Funko.", shops: ["hobbyAm"] },
-  { cat: "Аксессуары", icon: "👜", name: "Шопер", about: "Прикольный и желательно объёмный.", shops: [] },
+  { cat: "Аксессуары", icon: "🎲", name: "Кубики для D&D", about: "Наборы из 7 кубиков разной формы для ролевых игр. Любые красивые, можно и металлические.", tags: "днд кубики d20" },
+  { cat: "Аксессуары", icon: "🏰", name: "Башня для кубиков", about: "Бросаешь кубик сверху, он катится по ступенькам и выпадает внизу. Подойдут и лотки для бросков.", tags: "кубики днд лоток" },
+  { cat: "Аксессуары", icon: "🗂️", name: "Органайзеры и холдеры", about: "Вставки в коробки, держатели карт, коврики и любые мелочи для настолок.", tags: "порядок мелочи хранение" },
+  { cat: "Аксессуары", icon: "👕", name: "Майка XXXL", about: "Прикольный принт, размер XXXL: люблю оверсайз.", tags: "одежда оверсайз xxxl" },
+  { cat: "Аксессуары", icon: "🔑", name: "Брелки", about: "По тем же вселенным, что и фигурки Funko.", tags: "мелочи вселенные" },
+  { cat: "Аксессуары", icon: "👜", name: "Шопер", about: "Прикольный и желательно объёмный.", tags: "сумка объёмный" },
 
   // Funko Pop
-  { cat: "Funko Pop", icon: "🧙", name: "Baldur's Gate 3", about: "Персонажи ролевой игры по миру D&D.", shops: ["funko", "hobbyAm"] },
-  { cat: "Funko Pop", icon: "⭐", name: "JoJo's Bizarre Adventure", about: "Персонажи аниме «Невероятные приключения ДжоДжо».", shops: ["hobbyAm"] },
-  { cat: "Funko Pop", icon: "🧪", name: "Breaking Bad", about: "Персонажи сериала «Во все тяжкие».", shops: ["hobbyAm"] },
-  { cat: "Funko Pop", icon: "⚖️", name: "Better Call Saul", about: "Персонажи сериала «Лучше звоните Солу».", shops: ["hobbyAm"] },
-  { cat: "Funko Pop", icon: "🔪", name: "Хорроры и маньяки", about: "«Крик», Resident Evil и другие ужастики.", shops: ["hobbyAm"] },
-  { cat: "Funko Pop", icon: "🎨", name: "Серия Artists", about: "Фигурки из серии Artists.", shops: ["hobbyAm"] },
-  { cat: "Funko Pop", icon: "⚽", name: "Jude Bellingham", about: "Фигурка футболиста.", shops: ["hobbyAm"] },
+  { cat: "Funko Pop", icon: "🧙", name: "Baldur's Gate 3", about: "Персонажи ролевой игры по миру D&D.", tags: "игры днд фигурка" },
+  { cat: "Funko Pop", icon: "⭐", name: "JoJo's Bizarre Adventure", about: "Персонажи аниме «Невероятные приключения ДжоДжо».", tags: "аниме фигурка" },
+  { cat: "Funko Pop", icon: "🧪", name: "Breaking Bad", about: "Персонажи сериала «Во все тяжкие».", tags: "сериал фигурка" },
+  { cat: "Funko Pop", icon: "⚖️", name: "Better Call Saul", about: "Персонажи сериала «Лучше звоните Солу».", tags: "сериал фигурка" },
+  { cat: "Funko Pop", icon: "🔪", name: "Хорроры и маньяки", about: "«Крик», Resident Evil и другие ужастики.", tags: "хоррор кино фигурка" },
+  { cat: "Funko Pop", icon: "🎨", name: "Серия Artists", about: "Фигурки из серии Artists.", tags: "искусство фигурка" },
+  { cat: "Funko Pop", icon: "⚽", name: "Jude Bellingham", about: "Фигурка футболиста.", tags: "футбол фигурка" },
 
   // Дополнения
-  { cat: "Дополнения", icon: "🌙", name: "Диксит", about: "Любые дополнительные колоды.", shops: ["hobbyGames", "hobbyAm"] },
-  { cat: "Дополнения", icon: "💭", name: "Имаджинариум", about: "Любые дополнительные колоды.", shops: ["hobbyAm", "hobbyGames"] },
-  { cat: "Дополнения", icon: "🐙", name: "Ужас Аркхэма", about: "Карточная игра. Любые дополнения, кроме «Роковые съёмки».", shops: ["hobbyGames"] },
-  { cat: "Дополнения", icon: "🧩", name: "Каркассон", about: "Кроме «Башня», «Купцы и зодчие», «Холмы и овцы».", shops: ["hobbyGames"] },
-  { cat: "Дополнения", icon: "🚂", name: "Билет на поезд", about: "Кроме «Азия» и «Индия».", shops: ["hobbyGames"] },
-  { cat: "Дополнения", icon: "⚔️", name: "Манчкин: дополнения", about: "Кроме «Принцессы» и «Котэ».", shops: ["hobbyGames"] },
-  { cat: "Дополнения", icon: "🔮", name: "Эпические схватки магов", about: "Дополнения к игре про дуэли волшебников.", shops: ["hobbyGames"] },
-  { cat: "Дополнения", icon: "🦊", name: "Root", about: "Дополнения к стратегии про борьбу лесных зверей.", shops: ["hobbyGames"] },
+  { cat: "Дополнения", icon: "🌙", name: "Диксит", about: "Любые дополнительные колоды.", tags: "карты ассоциации" },
+  { cat: "Дополнения", icon: "💭", name: "Имаджинариум", about: "Любые дополнительные колоды.", tags: "карты ассоциации" },
+  { cat: "Дополнения", icon: "🐙", name: "Ужас Аркхэма", about: "Карточная игра. Любые дополнения, кроме «Роковые съёмки».", tags: "lcg хоррор кроме_съёмок" },
+  { cat: "Дополнения", icon: "🧩", name: "Каркассон", about: "Любые дополнения, кроме «Башня», «Купцы и зодчие», «Холмы и овцы».", tags: "тайлы стратегия" },
+  { cat: "Дополнения", icon: "🚂", name: "Билет на поезд", about: "Любые дополнения, кроме «Азия» и «Индия».", tags: "семейная поезда" },
+  { cat: "Дополнения", icon: "⚔️", name: "Манчкин: дополнения", about: "Любые дополнения, кроме «Принцессы» и «Котэ».", tags: "карты юмор" },
+  { cat: "Дополнения", icon: "🔮", name: "Эпические схватки магов", about: "Дополнения к игре про дуэли волшебников.", tags: "карты маги" },
+  { cat: "Дополнения", icon: "🦊", name: "Root", about: "Дополнения к стратегии про борьбу лесных зверей.", tags: "стратегия звери" },
 
   // Настольные игры
-  { cat: "Игры", icon: "🗡️", name: "Манчкин", about: "Любой, кроме «Вампирский», «Стимпанк», «ДнД» и «Пупсы».", shops: ["hobbyGames", "hobbyAm"] },
-  { cat: "Игры", icon: "🕯️", name: "Ужас Аркхэма: второй набор", about: "Кооперативная карточная игра. Второй базовый набор нужен, чтобы играть вчетвером.", shops: ["hobbyGames"] },
-  { cat: "Игры", icon: "🚨", name: "Кризис: Святилище", about: "Настольная игра.", shops: ["hobbyGames"] },
-  { cat: "Игры", icon: "🌾", name: "Catan", about: "Стратегия: собираешь ресурсы и строишь поселения.", shops: ["hobbyGames"] },
-  { cat: "Игры", icon: "🏛️", name: "Комитет", about: "Настольная игра для компании.", shops: ["hobbyGames"] },
-  { cat: "Игры", icon: "🧙‍♂️", name: "Эпические схватки магов", about: "Любая часть, кроме «Битва на горе Черепламени».", shops: ["hobbyGames"] },
-  { cat: "Игры", icon: "☢️", name: "Бункер", about: "Версия «Бункер-Б»: спорим, кто достоин места в убежище.", shops: ["hobbyGames"] },
+  { cat: "Игры", icon: "🗡️", name: "Манчкин", about: "Любой, кроме «Вампирский», «Стимпанк», «ДнД» и «Пупсы».", tags: "карты юмор компания" },
+  { cat: "Игры", icon: "🕯️", name: "Ужас Аркхэма: второй набор", about: "Кооперативная карточная игра. Второй базовый набор нужен, чтобы играть вчетвером.", tags: "lcg коп хоррор" },
+  { cat: "Игры", icon: "🚨", name: "Кризис: Святилище", about: "Настольная игра.", tags: "настолка" },
+  { cat: "Игры", icon: "🌾", name: "Catan", about: "Стратегия: собираешь ресурсы и строишь поселения.", tags: "стратегия ресурсы" },
+  { cat: "Игры", icon: "🏛️", name: "Комитет", about: "Настольная игра для компании.", tags: "компания" },
+  { cat: "Игры", icon: "🧙‍♂️", name: "Эпические схватки магов", about: "Любая часть, кроме «Битва на горе Черепламени».", tags: "карты маги" },
+  { cat: "Игры", icon: "☢️", name: "Бункер", about: "Версия «Бункер-Б»: спорим, кто достоин места в убежище.", tags: "компания дискуссия" },
 
   // LEGO
-  { cat: "LEGO 18+", icon: "🏙️", name: "Icons", about: "Здания и крупные модели в чёрной коробке 18+. Любой набор.", shops: ["reyma", "lego"] },
-  { cat: "LEGO 18+", icon: "🌸", name: "Botanicals", about: "Цветы и растения. Любой набор.", shops: ["lego", "reyma"] },
-  { cat: "LEGO 18+", icon: "🗼", name: "Architecture", about: "Архитектура. Любой набор.", shops: ["reyma", "lego"] },
-  { cat: "LEGO 18+", icon: "💡", name: "Ideas", about: "Если попадётся в такой же взрослой чёрной коробке.", shops: ["reyma", "lego"] },
+  { cat: "LEGO 18+", icon: "🏙️", name: "Icons", about: "Здания и крупные модели в чёрной коробке 18+. Любой набор.", tags: "конструктор чёрная_коробка" },
+  { cat: "LEGO 18+", icon: "🌸", name: "Botanicals", about: "Цветы и растения. Любой набор.", tags: "конструктор чёрная_коробка цветы" },
+  { cat: "LEGO 18+", icon: "🗼", name: "Architecture", about: "Архитектура. Любой набор.", tags: "конструктор чёрная_коробка города" },
+  { cat: "LEGO 18+", icon: "💡", name: "Ideas", about: "Если попадётся в такой же взрослой чёрной коробке.", tags: "конструктор чёрная_коробка" },
 ];
 
 // ===== КОД =====
@@ -84,9 +88,17 @@ const filters = document.querySelector("#filters");
 const popup = document.querySelector("#popup");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; // «уменьшение движения» в настройках
 
-// Картинка карточки: своя, если указана, иначе значок
+// Картинка: своя, если указана, иначе значок
 const picture = (item) =>
   `<span class="picture">${item.img ? `<img src="${item.img}" alt="">` : `<span>${item.icon}</span>`}</span>`;
+
+// Хэштеги: сначала категория (она выделена), потом уточняющие
+const tagsHtml = (item) =>
+  `<span class="tags"><i class="tier">#${tiers[item.cat]}</i>${item.tags.split(" ").map((t) => `<i>#${t}</i>`).join("")}</span>`;
+
+// Хранилище в браузере. Если оно недоступно, просто не запоминаем
+const load = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 
 // Рисуем карточки выбранной категории
 function showCards(category) {
@@ -96,31 +108,105 @@ function showCards(category) {
     .forEach((item) => {
       const card = document.createElement("button");
       card.className = "card glass";
-      card.innerHTML = `${picture(item)}<b>${item.name}</b><small>${item.cat}</small>`;
+      card.dataset.id = idOf(item);
+      card.innerHTML = `
+        <span class="state"></span>
+        <span class="head">${picture(item)}<b>${item.name}</b></span>
+        <span class="about">${item.about}</span>
+        ${tagsHtml(item)}`;
       card.onclick = () => openPopup(item, card);
       cards.append(card);
     });
+  markCards();
+}
+
+// ===== БРОНЬ: СОСТОЯНИЕ =====
+const idOf = (item) => `${item.cat}/${item.name}`;
+// Секретный ключ этого браузера: по нему можно снять только свою бронь
+let token = load("token");
+if (!token) { token = crypto.randomUUID(); save("token", token); }
+let mine = JSON.parse(load("mine") || "[]"); // что бронировал я
+let booked = new Set(); // что занято у всех
+let online = false;     // отвечает ли бэкенд
+
+const stateOf = (id) => (!booked.has(id) ? "free" : mine.includes(id) ? "mine" : "taken");
+
+// Подписи на карточках: «Забронировано» или «Вы забронировали»
+function markCards() {
+  cards.querySelectorAll(".card").forEach((card) => {
+    const state = stateOf(card.dataset.id);
+    card.classList.toggle("booked", state !== "free");
+    card.querySelector(".state").textContent =
+      state === "taken" ? "Забронировано" : state === "mine" ? "Вы забронировали" : "";
+  });
+}
+
+// Запрос к бэкенду. Возвращает ответ или null, если бэкенд не отвечает
+async function api(method, id) {
+  try {
+    const response = await fetch(apiUrl, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: method === "GET" ? undefined : JSON.stringify({ id, token }),
+    });
+    return { status: response.status, data: await response.json().catch(() => ({})) };
+  } catch {
+    return null;
+  }
+}
+
+// Узнаём, что уже занято
+async function loadBooked() {
+  if (!apiUrl) return;
+  const answer = await api("GET");
+  online = answer?.status === 200;
+  if (online) booked = new Set(answer.data.booked);
+  markCards();
+}
+
+// Блок брони внутри попапа
+function bookHtml(id) {
+  if (!apiUrl || !online) return `<p class="hint">${apiUrl ? "Бронь сейчас недоступна, загляни позже." : ""}</p>`;
+  const state = stateOf(id);
+  if (state === "taken") return `<button class="book" disabled>Уже забронировано</button>`;
+  return `<button class="book primary">${state === "mine" ? "Снять мою бронь" : "Забронировать"}</button>`;
+}
+
+async function toggleBook(id, box) {
+  const button = box.querySelector(".book");
+  button.disabled = true;
+  button.textContent = "Секунду…";
+  const cancel = stateOf(id) === "mine";
+  const answer = await api(cancel ? "DELETE" : "POST", id);
+  if (answer?.status === 200) {
+    if (cancel) { booked.delete(id); mine = mine.filter((x) => x !== id); }
+    else { booked.add(id); mine.push(id); }
+    save("mine", JSON.stringify(mine));
+  } else {
+    await loadBooked(); // кто-то успел раньше или связь пропала: обновляем картину
+  }
+  markCards();
+  box.innerHTML = bookHtml(id);
+  if (answer?.status !== 200) box.insertAdjacentHTML("beforeend", `<p class="hint">Не получилось. Попробуй ещё раз.</p>`);
+  bindBook(id, box);
+}
+
+function bindBook(id, box) {
+  const button = box.querySelector(".book.primary");
+  if (button) button.onclick = () => toggleBook(id, box);
 }
 
 function openPopup(item, card) {
   askMotion();
-  // Что писать в поиске маркетплейса
-  const prefix = item.cat === "LEGO 18+" ? "LEGO " : item.cat === "Funko Pop" ? "Funko Pop " : "";
-  const query = encodeURIComponent(prefix + item.name);
-  // Свои магазины подарка + Wildberries и Ozon у всех
-  const links = [...item.shops, "wb", "ozon"]
-    .map((key) => {
-      const shop = shops[key];
-      const url = shop.search ? shop.search + query : shop.url;
-      return `<a class="button" href="${url}" target="_blank" rel="noopener">${shop.name} ↗</a>`;
-    })
-    .join("");
+  const id = idOf(item);
   popup.innerHTML = `
-    ${picture(item)}
-    <h3>${item.name}</h3>
+    <button class="x" aria-label="Закрыть">✕</button>
+    <div class="head">${picture(item)}<h3>${item.name}</h3></div>
     <p>${item.about}</p>
-    <div class="links">${links}<button class="close">Закрыть</button></div>`;
-  popup.querySelector(".close").onclick = closePopup;
+    ${tagsHtml(item)}
+    <div class="bookbox">${bookHtml(id)}</div>`;
+  popup.querySelector(".x").onclick = closePopup;
+  bindBook(id, popup.querySelector(".bookbox"));
   popup.showModal();
   openedFrom = card;
   fly(false);
@@ -243,6 +329,7 @@ document.querySelector("#shops").innerHTML = Object.entries(shops)
   .join("");
 
 showCards("Всё");
+loadBooked(); // и сразу узнаём, что уже забронировали
 
 // ===== ОБЪЁМНЫЙ ПОПАП =====
 let start = null; // как держали телефон, когда открыли попап
