@@ -195,7 +195,12 @@ header > p:first-of-type { margin-bottom: 0; }
 dialog.glass { background-color: color-mix(in srgb, var(--bg) 82%, transparent); } /* плотнее, чтобы на тёмном фоне не серело */
 header .note { padding: 14px 16px; border-radius: 20px; font-size: 14px; }
 header .note { max-width: 480px; margin: 16px 0 24px; line-height: 1.5; }
-.note p { margin: 0 0 8px; }
 .note ul { padding-left: 18px; color: var(--muted); }
 .note li { margin-top: 6px; }
 .note b { color: var(--text); }
+.note summary { display: flex; justify-content: space-between; font-weight: 800; cursor: pointer; list-style: none; }
+.note summary::-webkit-details-marker { display: none; }
+.note summary::after { content: "+"; font-size: 20px; line-height: 1; transition: rotate .25s; }
+.note[open] summary::after { rotate: 45deg; }
+.note[open] ul { margin-top: 8px; animation: unfold .25s ease-out; }
+@keyframes unfold { from { opacity: 0; translate: 0 -8px; } }
