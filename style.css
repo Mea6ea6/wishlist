@@ -109,7 +109,6 @@ nav button.active { color: var(--bg); } /* текст темнеет, когда
 }
 
 .card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 20px; text-align: left; }
-.card:hover { background-color: var(--shine); }
 .head { display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .about { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.45; }
 /* Плашка брони: белая, маленькая, сидит на верхней кромке карточки и не закрывает текст */
@@ -262,3 +261,12 @@ nav button { padding: 12px 16px; }
 #help ul { padding-left: 18px; color: var(--muted); line-height: 1.5; font-size: 14px; }
 #help li { margin-top: 8px; }
 #help b { color: var(--text); }
+
+/* Наведение на карточки подарков: как у магазинов */
+.card, .card .picture { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background-color .2s, color .2s, box-shadow .25s; }
+@media (hover: hover) {
+  .card:hover { transform: translateY(-4px) scale(1.03); background-color: var(--shine); box-shadow: inset 0 1px 0 var(--shine), 0 14px 28px var(--shadow); }
+  .card:hover .picture { transform: rotate(-8deg) scale(1.12); background: var(--text); color: var(--bg); }
+  .card:hover .picture span { filter: none; }
+  .card:active { transform: scale(.98); }
+}
