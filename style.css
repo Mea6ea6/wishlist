@@ -1,11 +1,11 @@
-/* Цвета. Сначала тема как на телефоне, дальше её меняет кнопка в углу */
+/* ===== Цвета. Сначала светлая тема, тёмную включает атрибут data-theme ===== */
 :root {
   --bg: #ececee;
   --text: #161618;
   --muted: #5c5c63;
   --glass: rgba(255, 255, 255, .55);
   --shine: rgba(255, 255, 255, .9);
-  --popup: rgba(250, 250, 252, .62);
+  --popup: rgba(250, 250, 252, .74);
   --shadow: rgba(0, 0, 0, .12);
   --edge: rgba(0, 0, 0, .28);
 }
@@ -15,21 +15,23 @@
   --muted: #a5a5ad;
   --glass: rgba(255, 255, 255, .09);
   --shine: rgba(255, 255, 255, .18);
+  --popup: rgba(60, 60, 68, .66);
   --shadow: rgba(0, 0, 0, .5);
   --edge: rgba(0, 0, 0, .85);
-  --popup: rgba(60, 60, 68, .55);
   color-scheme: dark;
 }
 
+/* ===== Основа ===== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 72px 16px 64px;
   font-family: Inter, system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 32px 16px 64px;
 }
 
 /* Серые пятна на фоне: без них стеклу нечего размывать */
@@ -44,11 +46,16 @@ body::before {
     radial-gradient(circle at 30% 85%, rgba(128,128,128,.35), transparent 40%);
 }
 
-h1 { font-size: clamp(48px, 14vw, 104px); font-weight: 800; line-height: .95; letter-spacing: -.04em; }
-h2 { margin: 48px 0 16px; text-align: center; font-size: 28px; letter-spacing: -.02em; }
-header p { color: var(--muted); line-height: 1.5; }
+button, .button {
+  font: 600 14px Inter, system-ui, sans-serif;
+  color: var(--text);
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform .2s ease, background-color .2s, color .2s, rotate .3s;
+}
 
-/* Стекло: полупрозрачный фон + размытие + блик по краю */
+/* Стекло с размытием: только там, где оно нужно (карточкам размытие не даём, так сайт легче) */
 .glass {
   background: var(--glass);
   backdrop-filter: blur(20px) saturate(160%);
@@ -56,140 +63,14 @@ header p { color: var(--muted); line-height: 1.5; }
   box-shadow: inset 0 1px 0 var(--shine), 0 8px 24px var(--shadow);
 }
 
-button, .button {
-  font: 600 14px Inter, system-ui, sans-serif;
-  color: var(--text);
-  border: 0;
-  cursor: pointer;
-  text-decoration: none;
-  transition: transform .15s, background-color .15s;
-}
-button:active, .button:active { transform: scale(.96); }
+/* ===== Шапка ===== */
+h1 { display: flex; flex-direction: column; align-items: center; text-align: center; font-weight: 800; line-height: .95; letter-spacing: -.04em; }
+h1 .title { font-size: clamp(28px, 8vw, 48px); letter-spacing: -.02em; }
+h1 .name { --letters: 5; font-size: min(26vw, 150vw / var(--letters), 180px); line-height: 1.05; }
 
-/* Фильтры: стеклянная полоса, внутри прокручиваемый ряд кнопок */
-#filtersBox {
-  background: color-mix(in srgb, var(--bg) 88%, transparent); /* плотнее обычного стекла, чтобы текст читался */
-  position: sticky;
-  top: 8px;
-  z-index: 1;
-  margin: 0 auto 16px;
-  width: fit-content;
-  max-width: 100%;
-  border-radius: 99px;
-}
-nav { position: relative; display: flex; gap: 4px; overflow-x: auto; padding: 6px; scrollbar-width: none; }
-nav::-webkit-scrollbar { display: none; }
-nav button { position: relative; padding: 10px 16px; border-radius: 99px; background: transparent; white-space: nowrap; color: var(--text); transition: color .25s .1s; }
-nav button.active { color: var(--bg); } /* текст темнеет, когда под ним капля */
+.hello { width: 100%; margin: 12px 0 20px; text-align: center; text-wrap: balance; font-size: clamp(14px, 3.6vw, 18px); line-height: 1.5; color: var(--text); }
 
-/* Капля под выбранной кнопкой, двигает её script.js */
-.pill { position: absolute; top: 6px; bottom: 6px; left: 0; border-radius: 99px; background: var(--text); }
-
-/* Тени по краям: видно, что сбоку есть ещё кнопки */
-#filtersBox::before, #filtersBox::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 48px;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .25s;
-}
-#filtersBox::before { left: 0; background: linear-gradient(to right, var(--edge), transparent); }
-#filtersBox::after { right: 0; background: linear-gradient(to left, var(--edge), transparent); }
-#filtersBox.more-left::before, #filtersBox.more-right::after { opacity: 1; }
-
-/* Сетка карточек */
-#cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 10px;
-}
-
-.card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 20px; text-align: left; }
-.head { display: flex; align-items: center; gap: 10px; font-size: 15px; }
-.about { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.45; }
-/* Плашка брони: белая, маленькая, сидит на верхней кромке карточки и не закрывает текст */
-.state { position: absolute; top: -9px; right: 14px; padding: 2px 9px; border-radius: 99px; background: #fff; color: #161618; font-size: 11px; font-weight: 800; box-shadow: 0 2px 8px var(--shadow); }
-.state:empty { display: none; }
-.card.booked > :not(.state) { opacity: .5; } /* бледнеет содержимое, плашка остаётся яркой */
-
-/* Хэштеги */
-.tags { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: auto; }
-.tags i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); }
-.tags .tier { color: var(--text); font-weight: 800; }
-
-/* Маленькая картинка-значок */
-.picture {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: var(--shadow);
-  font-size: 20px;
-  overflow: hidden;
-}
-.picture span { filter: grayscale(1); }
-.picture img { width: 100%; height: 100%; object-fit: cover; }
-
-/* Попап */
-dialog {
-  color: var(--text);
-  border: 0;
-  border-radius: 32px;
-  position: fixed;
-  padding: 20px;
-  width: min(400px, calc(100% - 24px));
-  margin: auto;
-}
-/* Затемнение фона: плавно появляется и гаснет */
-dialog::backdrop { background: rgba(0, 0, 0, .45); }
-dialog[open]::backdrop { animation: dim .35s ease-out; }
-dialog.closing::backdrop { animation: undim .25s ease-in forwards; }
-@keyframes dim { from { opacity: 0; } }
-@keyframes undim { to { opacity: 0; } }
-
-dialog h3 { font-size: 22px; line-height: 1.15; }
-dialog .head { padding-right: 40px; margin-bottom: 12px; }
-dialog .picture { width: 44px; height: 44px; font-size: 24px; }
-dialog .tags { margin-top: 14px; }
-dialog p { color: var(--muted); line-height: 1.5; }
-.x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--shadow); font-size: 14px; }
-.bookbox { margin-top: 16px; }
-.book { width: 100%; padding: 14px; border-radius: 99px; background: var(--shadow); }
-.book.primary { background: var(--text); color: var(--bg); }
-.book:disabled { opacity: .55; cursor: default; }
-.hint { margin-top: 8px; font-size: 13px; text-align: center; }
-.hint:empty { display: none; }
-.button { padding: 12px 18px; border-radius: 99px; background: var(--shadow); }
-
-/* Объёмный попап: --x и --y меняет script.js */
-dialog {
-  --x: 0;
-  --y: 0;
-  transform: perspective(700px) rotateX(calc(var(--y) * -8deg)) rotateY(calc(var(--x) * 8deg));
-  transition: transform .15s ease-out;
-  /* блик, который двигается вместе с наклоном */
-  background-image: radial-gradient(circle at calc(50% + var(--x) * 50%) calc(25% + var(--y) * 40%), var(--shine), transparent 55%);
-  touch-action: none;
-}
-@media (max-height: 600px) { dialog { touch-action: auto; } }
-
-header p b { color: var(--text); }
-header .hello { width: 100%; max-width: none; margin: 12px 0 20px; text-align: center; text-wrap: balance; font-size: clamp(14px, 3.6vw, 18px); }
-
-/* Таймер до дня рождения */
-#birthday { margin: 12px 0 4px; padding: 12px; border-radius: 18px; text-align: center; background: var(--shadow); }
-#birthday p { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
-#timer { display: flex; justify-content: space-around; font-variant-numeric: tabular-nums; }
-#timer span { display: flex; flex-direction: column; align-items: center; min-width: 44px; color: var(--muted); font-size: 12px; }
-#timer b { color: var(--text); font-size: 28px; letter-spacing: -.03em; }
-
-/* Имя: серебряный перелив, по буквам бежит блик */
+/* Имя: серебряный перелив */
 .name {
   display: inline-block;
   padding: 0 .06em .08em 0; /* чтобы буквы не обрезались */
@@ -200,106 +81,164 @@ header .hello { width: 100%; max-width: none; margin: 12px 0 20px; text-align: c
   color: transparent;
   animation: shine 5s linear infinite;
 }
+:root[data-theme="dark"] .name { background-image: linear-gradient(110deg, var(--text) 20%, #8d8d96 40%, #d4d4dc 50%, #8d8d96 60%, var(--text) 80%); }
 @keyframes shine { from { background-position: 100% 0; } to { background-position: -66.6% 0; } }
 @media (prefers-reduced-motion: reduce) { .name { animation: none; background-position: 50% 0; } }
-:root[data-theme="dark"] .name { background-image: linear-gradient(110deg, var(--text) 20%, #8d8d96 40%, #d4d4dc 50%, #8d8d96 60%, var(--text) 80%); }
 
-/* Маленькие карточки магазинов: значок слева, текст справа */
-#shops { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
-.shop { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 16px; }
-.shop svg { flex: none; width: 32px; height: 32px; padding: 6px; border-radius: 10px; background: var(--shadow);
-  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.shop span { display: flex; flex-direction: column; min-width: 0; }
-.shop b { font-size: 13px; }
-.shop small { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.3; }
-.shop.button { padding: 8px; border-radius: 16px; background: var(--glass); }
-.shop, .shop svg { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background-color .2s, box-shadow .25s; }
-@media (hover: hover) {
-  .shop:hover { transform: translateY(-4px) scale(1.03); background-color: var(--shine); box-shadow: inset 0 1px 0 var(--shine), 0 14px 28px var(--shadow); }
-  .shop:hover svg { transform: rotate(-8deg) scale(1.12); background: var(--text); color: var(--bg); }
+/* Круглые кнопки в правом верхнем углу */
+#theme, #helpButton {
+  position: absolute;
+  top: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
 }
-h2 { margin-bottom: 4px; }
-.sub { margin-bottom: 16px; text-align: center; font-size: 14px; color: var(--muted); }
-dialog.glass { background-color: var(--popup); } /* светлее фона, чтобы попап хорошо читался */
-/* Заголовок по центру: «Вишлист» маленький, имя большое */
-h1 { display: flex; flex-direction: column; align-items: center; text-align: center; }
-h1 .title { font-size: clamp(28px, 8vw, 48px); letter-spacing: -.02em; }
-h1 .name { --letters: 5; font-size: min(26vw, 150vw / var(--letters), 180px); line-height: 1.05; }
-
-/* Круглая кнопка темы в правом верхнем углу */
-#theme { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
-#theme svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#theme { right: 16px; }
+#helpButton { right: 68px; font-size: 18px; font-weight: 800; }
+#theme svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .3s; }
 /* В светлой теме на кнопке луна, в тёмной солнце */
 #theme .sun, :root[data-theme="dark"] #theme .moon { display: none; }
 :root[data-theme="dark"] #theme .sun { display: block; }
-body { position: relative; padding-top: 72px; }
-/* В тёмном попапе картинка и кнопки тоже светлее */
-:root[data-theme="dark"] dialog .picture, :root[data-theme="dark"] dialog .x,
-:root[data-theme="dark"] dialog .book { background: rgba(255, 255, 255, .12); }
-:root[data-theme="dark"] dialog .book.primary { background: var(--text); }
 
-/* Чтобы ряд фильтров легко листался пальцем */
-nav {
-  padding: 8px;
+/* ===== Фильтры: стеклянная полоса с прокручиваемым рядом кнопок ===== */
+#filtersBox {
+  position: sticky;
+  top: 8px;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 16px;
   border-radius: 99px;
-  overscroll-behavior-x: contain;   /* на краю не срабатывает жест «назад» */
-  -webkit-overflow-scrolling: touch;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); /* плотнее обычного стекла, чтобы текст читался */
 }
-nav button { padding: 12px 16px; }
-.pill { top: 8px; bottom: 8px; }
-#filtersBox::before { border-radius: 99px 0 0 99px; }
-#filtersBox::after { border-radius: 0 99px 99px 0; }
+nav { position: relative; display: flex; gap: 4px; padding: 8px; border-radius: 99px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav button { position: relative; padding: 12px 16px; border-radius: 99px; background: transparent; white-space: nowrap; transition: background-color .35s ease, color .25s .1s, transform .2s; }
+nav button.active { color: var(--bg); } /* текст темнеет, когда под ним капля */
 
-/* Кнопка «Как пользоваться» рядом с кнопкой темы */
-#helpButton { position: absolute; top: 16px; right: 68px; display: grid; place-items: center; width: 44px; height: 44px;
-  border-radius: 50%; font: 800 18px Inter, system-ui, sans-serif; color: var(--text); border: 0; cursor: pointer; }
+/* Капля под выбранной кнопкой, двигает её script.js */
+.pill { position: absolute; top: 8px; bottom: 8px; left: 0; border-radius: 99px; background: var(--text); }
 
-/* Попап с подсказкой */
+/* Тени по краям: видно, что сбоку есть ещё кнопки */
+#filtersBox::before, #filtersBox::after { content: ""; position: absolute; top: 0; bottom: 0; width: 48px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .25s; }
+#filtersBox::before { left: 0; border-radius: 99px 0 0 99px; background: linear-gradient(to right, var(--edge), transparent); }
+#filtersBox::after { right: 0; border-radius: 0 99px 99px 0; background: linear-gradient(to left, var(--edge), transparent); }
+#filtersBox.more-left::before, #filtersBox.more-right::after { opacity: 1; }
+
+/* ===== Карточки подарков ===== */
+#cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.empty { grid-column: 1 / -1; padding: 32px 0; text-align: center; color: var(--muted); }
+
+.card, .shop { background: var(--glass); box-shadow: inset 0 1px 0 var(--shine), 0 4px 14px var(--shadow); }
+.card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 20px; text-align: left; }
+.head { display: flex; align-items: center; gap: 10px; font-size: 15px; }
+.about { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.45; }
+
+/* Плашка брони: белая, маленькая, на верхней кромке, не закрывает текст */
+.state { position: absolute; top: -9px; right: 14px; padding: 2px 9px; border-radius: 99px; background: #fff; color: #161618; font-size: 11px; font-weight: 800; box-shadow: 0 2px 8px var(--shadow); }
+.state:empty { display: none; }
+.card.booked > :not(.state) { opacity: .5; } /* бледнеет содержимое, плашка остаётся яркой */
+
+/* Хэштеги */
+.tags { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: auto; }
+.tags i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--muted); }
+.tags .tier { color: var(--text); font-weight: 800; }
+
+/* Маленькая картинка-значок */
+.picture { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--shadow); font-size: 20px; overflow: hidden; transition: transform .2s ease, background-color .2s; }
+.picture span { filter: grayscale(1); }
+.picture img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== Магазины ===== */
+h2 { margin: 48px 0 4px; text-align: center; font-size: 28px; letter-spacing: -.02em; }
+.sub { margin-bottom: 16px; text-align: center; font-size: 14px; color: var(--muted); }
+#shops { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.shop { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 16px; }
+.shop svg { flex: none; width: 32px; height: 32px; padding: 6px; border-radius: 10px; background: var(--shadow); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease, background-color .2s; }
+.shop span { display: flex; flex-direction: column; min-width: 0; }
+.shop b { font-size: 13px; }
+.shop small { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.3; }
+
+/* ===== Попапы ===== */
+dialog {
+  --x: 0;
+  --y: 0;
+  --muted: #3a3a41; /* на стеклянном фоне текст темнее обычного, чтобы читался */
+  position: fixed;
+  margin: auto;
+  width: min(400px, calc(100% - 24px));
+  padding: 20px;
+  border: 0;
+  border-radius: 32px;
+  color: var(--text);
+  background-color: var(--popup);
+  /* блик двигается вместе с наклоном */
+  background-image: radial-gradient(circle at calc(50% + var(--x) * 50%) calc(25% + var(--y) * 40%), var(--shine), transparent 55%);
+  backdrop-filter: blur(32px) saturate(170%);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  box-shadow: inset 0 1px 0 var(--shine), 0 8px 24px var(--shadow);
+  transform: perspective(700px) rotateX(calc(var(--y) * -8deg)) rotateY(calc(var(--x) * 8deg));
+  transition: transform .15s ease-out;
+  touch-action: none;
+}
+:root[data-theme="dark"] dialog { --muted: #d4d4db; }
+@media (max-height: 600px) { dialog { touch-action: auto; } }
+
+/* Затемнение фона плавно появляется и гаснет */
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+dialog[open]::backdrop { animation: dim .35s ease-out; }
+dialog.closing::backdrop { animation: undim .25s ease-in forwards; }
+@keyframes dim { from { opacity: 0; } }
+@keyframes undim { to { opacity: 0; } }
+
+dialog .head { padding-right: 40px; margin-bottom: 12px; }
+dialog .picture { width: 44px; height: 44px; font-size: 24px; }
+dialog h3 { font-size: 22px; line-height: 1.15; }
+dialog p { color: var(--text); line-height: 1.5; opacity: .85; }
+dialog .tags { margin-top: 14px; }
+:root[data-theme="dark"] dialog .picture, :root[data-theme="dark"] dialog .x, :root[data-theme="dark"] dialog .book { background: rgba(255, 255, 255, .12); }
+
+.x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; background: var(--shadow); font-size: 14px; }
+.bookbox { margin-top: 16px; }
+.book { width: 100%; padding: 14px; border-radius: 99px; background: var(--shadow); }
+.book.primary, :root[data-theme="dark"] dialog .book.primary { background: var(--text); color: var(--bg); }
+.book:disabled { opacity: .55; cursor: default; }
+.hint { margin-top: 8px; font-size: 13px; text-align: center; }
+.hint:empty { display: none; }
+.button { padding: 12px 18px; border-radius: 99px; background: var(--shadow); }
+
+/* Окно «Что нужно знать» */
 #help h3 { padding-right: 40px; margin-bottom: 8px; }
-#help ul { margin-top: 12px; padding-left: 18px; color: var(--muted); line-height: 1.5; font-size: 14px; }
-#help li { margin-top: 8px; }
-#help b { color: var(--text); }
+#help ul { margin-top: 12px; padding-left: 18px; color: var(--text); line-height: 1.5; font-size: 14px; }
+#help li { margin-top: 8px; opacity: .85; }
+#help b { opacity: 1; }
+#birthday { margin: 12px 0 4px; padding: 12px; border-radius: 18px; text-align: center; background: var(--shadow); }
+#birthday p { margin-bottom: 8px; font-size: 14px; }
+#timer { display: flex; justify-content: space-around; font-variant-numeric: tabular-nums; }
+#timer span { display: flex; flex-direction: column; align-items: center; min-width: 44px; font-size: 12px; opacity: .85; }
+#timer b { font-size: 28px; letter-spacing: -.03em; }
 
-/* Наведение на карточки подарков: как у магазинов */
-.card, .card .picture { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background-color .2s, color .2s, box-shadow .25s; }
+/* ===== Наведение: всё только увеличивается, без движения вверх и вниз ===== */
 @media (hover: hover) {
-  .card:hover { transform: translateY(-4px) scale(1.03); background-color: var(--shine); box-shadow: inset 0 1px 0 var(--shine), 0 14px 28px var(--shadow); }
-  .card:hover .picture { transform: rotate(-8deg) scale(1.12); background: var(--text); color: var(--bg); }
+  .card:hover, .shop:hover { transform: scale(1.03); background-color: var(--shine); }
+  .card:hover .picture, .shop:hover svg { transform: rotate(-8deg) scale(1.12); background: var(--text); color: var(--bg); }
   .card:hover .picture span { filter: none; }
-  .card:active { transform: scale(.98); }
-}
 
-/* Наведение на остальные кнопки: у всех есть живая реакция */
-button, .button { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background-color .2s, color .2s, box-shadow .25s, rotate .3s; }
-#theme svg { transition: rotate .4s cubic-bezier(.3, 1.6, .5, 1); }
-@media (hover: hover) {
-  /* Круглые кнопки в углу */
-  #theme:hover, #helpButton:hover { transform: scale(1.1); background-color: var(--shine); box-shadow: inset 0 1px 0 var(--shine), 0 10px 22px var(--shadow); }
+  #theme:hover, #helpButton:hover { transform: scale(1.1); background-color: var(--shine); }
   #theme:hover svg { rotate: 25deg; }
   #helpButton:hover { transform: scale(1.1) rotate(-8deg); }
 
-  /* Фильтры: за невыбранной кнопкой появляется полупрозрачный белый фон */
   nav button:not(.active):hover { background-color: rgba(255, 255, 255, .6); }
   :root[data-theme="dark"] nav button:not(.active):hover { background-color: rgba(255, 255, 255, .16); }
 
-  /* Крестик: поворачивается и темнеет */
   .x:hover { rotate: 90deg; transform: scale(1.1); background: var(--text); color: var(--bg); }
-
-  /* Кнопка брони */
-  .book:not(:disabled):hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 10px 22px var(--shadow); }
-  .book:not(.primary):not(:disabled):hover { background: var(--shine); }
-  .button:hover { transform: translateY(-2px); background: var(--shine); }
+  .book:not(:disabled):hover, .button:hover { transform: scale(1.04); }
+  .book:not(.primary):not(:disabled):hover, .button:hover { background: var(--shine); }
 }
-/* Нажатие: все кнопки слегка вдавливаются */
-button:active, .button:active { transform: scale(.94); }
 
-/* Фильтры: и фон при наведении, и нажатие меняются плавно (перебивает общую настройку кнопок) */
-nav button { transition: background-color .35s ease, transform .35s ease, color .25s .1s; }
-nav button:active { transform: scale(.96); }
-
-/* Нажатие на круглые кнопки в углу (сильнее, чем наведение) */
-#theme:active, #helpButton:active { transform: scale(.9); background-color: var(--shine); }
+/* Нажатие: все кнопки слегка вдавливаются (идёт после наведения, поэтому сильнее его) */
+.card:active, .shop:active, .button:active, .x:active, nav button:active,
+.book:not(:disabled):active, #theme:active, #helpButton:active { transform: scale(.94); }
 #theme:active svg { rotate: 60deg; }
-
-/* Попапы: сильнее размытие, чтобы прозрачный фон выглядел стеклом */
-dialog.glass { backdrop-filter: blur(32px) saturate(170%); -webkit-backdrop-filter: blur(32px) saturate(170%); }

@@ -70,7 +70,7 @@ const items = [
   // Настольные игры
   { cat: "Игры", icon: "🗡️", name: "Манчкин", about: "Карточная пародия на ролевые игры. Любой, кроме «Вампирский», «Стимпанк», «ДнД» и «Пупсы».", more: "Карточная пародия на ролевые игры: выбиваешь двери, бьёшь монстров, лутаешь сокровища и поднимаешь уровень до десятого. Побеждает тот, кто первым дойдёт, а друзья всеми силами мешают, поэтому игра идёт с подставами. Играют 3–6 человек от 12 лет. Любой, кроме «Вампирский», «Стимпанк», «ДнД» и «Пупсы».", tags: "карты юмор компания" },
   { cat: "Игры", icon: "🕯️", name: "Ужас Аркхэма: второй набор", about: "Кооперативная игра по Лавкрафту. Второй набор нужен, чтобы играть вчетвером.", more: "Кооперативная карточная игра по Лавкрафту, где сыщики расследуют тайны Аркхэма. Один базовый набор рассчитан на двоих, второй нужен, чтобы играть вчетвером. 1–4 игрока, 60–120 минут.", tags: "lcg коп хоррор" },
-  { cat: "Игры", icon: "🚨", name: "Кризис: Святилище", about: "Ролевая настолка в формате сериала, 2–5 игроков.", more: "Ролевая настолка в формате сериала: 9 эпизодов по 30 минут. Один игрок ведёт приключение на архипелаге Полумесяц, остальные играют героев Гильдии исследователей. 2–5 игроков, от 14 лет.", tags: "настолка" },
+  { cat: "Игры", icon: "🚨", name: "Кризис: Святилище", about: "Ролевая настолка в формате сериала. Подойдёт любой сезон: 1 или 2.", more: "Ролевая настолка в формате сериала: 9 эпизодов по 30 минут. Один игрок ведёт приключение, остальные играют героев Гильдии исследователей. Буду рад любому сезону. Первый сезон — знакомство с миром, он подойдёт даже тем, кто раньше не играл в ролевые игры. Второй сезон добавляет новые механики, даёт игрокам больше свободы и ведёт к трём разным концовкам. 2–5 игроков, от 14 лет.", tags: "сезон_1 сезон_2 ролевая" },
   { cat: "Игры", icon: "🌾", name: "Catan", about: "Стратегия: ресурсы, торговля и поселения до 10 очков.", more: "Классическая стратегия 1995 года: бросаешь кубики, собираешь ресурсы, торгуешься с соседями и строишь поселения и города. Побеждает тот, кто первым наберёт 10 очков. 3–4 игрока, от 10 лет, партия 45–90 минут.", tags: "стратегия ресурсы" },
   { cat: "Игры", icon: "🏛️", name: "Комитет", about: "Кооперативная игра про тайный комитет в альтернативном СССР.", more: "Кооперативная игра про альтернативный СССР конца 50-х и начала 60-х: игроки работают в тайном комитете, расследуют аномальные явления и распределяют действия. Нужны планирование и командная работа. 2–4 игрока, от 12 лет, партия 1–2 часа.", tags: "компания" },
   { cat: "Игры", icon: "🧙‍♂️", name: "Эпические схватки магов", about: "Дуэли магов с чёрным юмором. Любая часть, кроме «Битва на горе Черепламени».", more: "Карточная игра, в которой маги собирают заклинание из трёх карт и швыряют его в соперников. Выпуски серии самостоятельные, игра жестокая и очень чёрная по юмору. 2–5 игроков. Любая часть, кроме «Битва на горе Черепламени».", tags: "карты маги" },
@@ -101,23 +101,34 @@ const tagsHtml = (item) =>
 const load = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
 const save = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
 
-// Рисуем карточки выбранной категории
-function showCards(category) {
+// Выбранный фильтр: «Всё», категория или одна из броней
+let current = "Всё";
+const bookingFilters = {
+  "Забронированные": (id) => stateOf(id) !== "free",
+  "Не забронированные": (id) => stateOf(id) === "free",
+  "Мои брони": (id) => stateOf(id) === "mine",
+};
+const isShown = (item) =>
+  bookingFilters[current] ? bookingFilters[current](idOf(item)) : current === "Всё" || item.cat === current;
+
+// Рисуем карточки выбранного фильтра
+function showCards(filter = current) {
+  current = filter;
   cards.innerHTML = "";
-  items
-    .filter((item) => category === "Всё" || item.cat === category)
-    .forEach((item) => {
-      const card = document.createElement("button");
-      card.className = "card glass";
-      card.dataset.id = idOf(item);
-      card.innerHTML = `
-        <span class="state"></span>
-        <span class="head">${picture(item)}<b>${item.name}</b></span>
-        <span class="about">${item.about}</span>
-        ${tagsHtml(item)}`;
-      card.onclick = () => openPopup(item, card);
-      cards.append(card);
-    });
+  const shown = items.filter(isShown);
+  if (!shown.length) cards.innerHTML = `<p class="empty">Здесь пока ничего нет</p>`;
+  shown.forEach((item) => {
+    const card = document.createElement("button");
+    card.className = "card";
+    card.dataset.id = idOf(item);
+    card.innerHTML = `
+      <span class="state"></span>
+      <span class="head">${picture(item)}<b>${item.name}</b></span>
+      <span class="about">${item.about}</span>
+      ${tagsHtml(item)}`;
+    card.onclick = () => openPopup(item, card);
+    cards.append(card);
+  });
   markCards();
 }
 
@@ -161,8 +172,10 @@ async function loadBooked() {
   if (!apiUrl) return;
   const answer = await api("GET");
   online = answer?.status === 200;
-  if (online) booked = new Set(answer.data.booked);
-  markCards();
+  if (!online) return;
+  booked = new Set(answer.data.booked);
+  addBookingFilters(); // фильтры по броням есть только когда бэкенд отвечает
+  if (document.querySelector("dialog[open]")) markCards(); else showCards();
 }
 
 // Блок брони внутри попапа
@@ -234,6 +247,7 @@ function fly(dialog, back) {
 
 function openDialog(dialog, source) {
   askMotion();
+  window.addEventListener("deviceorientation", onTilt);
   dialog.source = source;
   dialog.showModal();
   fly(dialog, false);
@@ -257,6 +271,9 @@ function setupDialog(dialog) {
     dialog.classList.remove("closing");
     dialog.source.style.visibility = "";
     tilt(dialog, 0, 0);
+    window.removeEventListener("deviceorientation", onTilt); // датчик нужен только пока попап открыт
+    if (bookingFilters[current]) showCards(); // бронь могла поменяться, список обновляем
+    else markCards();
   });
   // Клавиша Esc тоже закрывает с анимацией
   dialog.addEventListener("cancel", (event) => {
@@ -287,20 +304,30 @@ const pill = document.createElement("span");
 pill.className = "pill";
 filters.append(pill);
 
-["Всё", ...new Set(items.map((item) => item.cat))].forEach((category) => {
+function addFilter(label) {
   const button = document.createElement("button");
-  button.textContent = category;
+  button.textContent = label;
   button.onclick = () => {
     const old = filters.querySelector(".active");
     old.classList.remove("active");
     button.classList.add("active");
     movePill(old, button);
-    showCards(category);
+    showCards(label);
     // Подкручиваем ряд, чтобы выбранная кнопка оказалась посередине
     filters.scrollTo({ left: button.offsetLeft - (filters.clientWidth - button.offsetWidth) / 2, behavior: "smooth" });
   };
   filters.append(button);
-});
+}
+
+["Всё", ...new Set(items.map((item) => item.cat))].forEach(addFilter);
+
+// Фильтры по броням добавляем один раз, когда бэкенд ответил
+function addBookingFilters() {
+  if (filters.dataset.booking) return;
+  filters.dataset.booking = "1";
+  Object.keys(bookingFilters).forEach(addFilter);
+  showEdges();
+}
 
 // Ставим каплю под кнопку. Если есть старая кнопка, капля перетекает от неё
 function movePill(from, to) {
@@ -339,7 +366,7 @@ refreshFilters();
 // Карточки магазинов с превью сайтов
 document.querySelector("#shops").innerHTML = Object.entries(shops)
   .map(([key, shop]) => `
-    <a class="shop glass button" href="${shop.url}" target="_blank" rel="noopener">
+    <a class="shop button" href="${shop.url}" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24">${icons[key]}</svg>
       <span><b>${shop.name}</b><small>${shop.about}</small></span>
     </a>`)
@@ -361,12 +388,12 @@ function tilt(dialog, x, y) {
 }
 
 // Наклон телефона: сравниваем с тем положением, в котором открыли
-window.addEventListener("deviceorientation", (event) => {
+function onTilt(event) {
   const dialog = document.querySelector("dialog[open]");
   if (!dialog || event.gamma === null) return;
   start = start || { beta: event.beta, gamma: event.gamma };
   tilt(dialog, (event.gamma - start.gamma) / 20, (event.beta - start.beta) / 20);
-});
+}
 
 // iPhone даёт датчики наклона только с разрешения и только после нажатия
 function askMotion() {
@@ -399,8 +426,6 @@ function showTimer() {
   timer.innerHTML = parts.map(([n, word]) => `<span><b>${n}</b>${word}</span>`).join("");
 }
 
-showTimer();
-setInterval(showTimer, 1000); // обновляем каждую секунду
 
 // ===== КНОПКА ТЕМЫ =====
 document.querySelector("#theme").onclick = () => {
@@ -413,4 +438,10 @@ document.querySelector("#theme").onclick = () => {
 const help = document.querySelector("#help");
 setupDialog(help);
 const helpButton = document.querySelector("#helpButton");
-helpButton.onclick = () => openDialog(help, helpButton); // вылетает из кнопки «?»
+let timerId;
+helpButton.onclick = () => {
+  showTimer();
+  timerId = setInterval(showTimer, 1000); // таймер тикает только пока окно открыто
+  openDialog(help, helpButton); // вылетает из кнопки «?»
+};
+help.addEventListener("close", () => clearInterval(timerId));
