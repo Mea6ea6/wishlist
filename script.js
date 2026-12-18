@@ -399,3 +399,13 @@ document.querySelector("#theme").onclick = () => {
   root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
   try { localStorage.setItem("theme", root.dataset.theme); } catch {} // запоминаем выбор
 };
+
+// ===== ПОДСКАЗКА «КАК ПОЛЬЗОВАТЬСЯ» =====
+const help = document.querySelector("#help");
+document.querySelector("#helpButton").onclick = () => help.showModal();
+help.querySelector(".x").onclick = () => help.close();
+help.addEventListener("click", (event) => {
+  const box = help.getBoundingClientRect();
+  const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+  if (outside) help.close(); // клик мимо окна
+});
