@@ -296,3 +296,7 @@ button:active, .button:active { transform: scale(.94); }
 /* Фильтры: и фон при наведении, и нажатие меняются плавно (перебивает общую настройку кнопок) */
 nav button { transition: background-color .35s ease, transform .35s ease, color .25s .1s; }
 nav button:active { transform: scale(.96); }
+
+/* Нажатие на круглые кнопки в углу (сильнее, чем наведение) */
+#theme:active, #helpButton:active { transform: scale(.9); background-color: var(--shine); }
+#theme:active svg { rotate: 60deg; }
