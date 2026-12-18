@@ -409,7 +409,7 @@ document.querySelector("#theme").onclick = () => {
   try { localStorage.setItem("theme", root.dataset.theme); } catch {} // запоминаем выбор
 };
 
-// ===== ПОДСКАЗКА «КАК ПОЛЬЗОВАТЬСЯ» =====
+// ===== ОКНО «ЧТО НУЖНО ЗНАТЬ» =====
 const help = document.querySelector("#help");
 setupDialog(help);
 const helpButton = document.querySelector("#helpButton");
