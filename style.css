@@ -112,10 +112,10 @@ nav button.active { color: var(--bg); } /* текст темнеет, когда
 .card:hover { background-color: var(--shine); }
 .head { display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .about { color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.45; }
-.state { position: absolute; top: 10px; right: 12px; font-size: 11px; font-weight: 800; }
+/* Плашка брони: белая, маленькая, сидит на верхней кромке карточки и не закрывает текст */
+.state { position: absolute; top: -9px; right: 14px; padding: 2px 9px; border-radius: 99px; background: #fff; color: #161618; font-size: 11px; font-weight: 800; box-shadow: 0 2px 8px var(--shadow); }
 .state:empty { display: none; }
-.card.booked { opacity: .6; }
-.card.booked .head { padding-right: 90px; }
+.card.booked > :not(.state) { opacity: .5; } /* бледнеет содержимое, плашка остаётся яркой */
 
 /* Хэштеги */
 .tags { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: auto; }
