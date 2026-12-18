@@ -198,7 +198,6 @@ function bindBook(id, box) {
 }
 
 function openPopup(item, card) {
-  askMotion();
   const id = idOf(item);
   popup.innerHTML = `
     <button class="x" aria-label="Закрыть">✕</button>
@@ -206,64 +205,81 @@ function openPopup(item, card) {
     <p>${item.more || item.about}</p>
     ${tagsHtml(item)}
     <div class="bookbox">${bookHtml(id)}</div>`;
-  popup.querySelector(".x").onclick = closePopup;
   bindBook(id, popup.querySelector(".bookbox"));
-  popup.showModal();
-  openedFrom = card;
-  fly(false);
-  card.style.visibility = "hidden"; // в списке остаётся пустое место
+  openDialog(popup, card);
 }
 
-// ===== ПОЛЁТ КАРТОЧКИ =====
-let openedFrom = null; // карточка, из которой вылетел попап
+// ===== ВСЕ ПОПАПЫ ЛЕТЯТ ОДИНАКОВО =====
+// Любой попап вылетает из того, на что нажали (dialog.source), и объёмно наклоняется.
+// Чтобы сделать такой же новый попап: добавь <dialog class="glass">, вызови setupDialog(dialog)
+// и открывай через openDialog(dialog, элемент_откуда_вылетает).
 
-// Из карточки в центр, а при back = true обратно
-function fly(back) {
+// Из источника в центр, а при back = true обратно
+function fly(dialog, back) {
   if (calm) return null;
-  const from = openedFrom.getBoundingClientRect();
-  const to = popup.getBoundingClientRect();
-  const inCard = {
+  const from = dialog.source.getBoundingClientRect();
+  const to = dialog.getBoundingClientRect();
+  const inSource = {
     translate: `${from.left + from.width / 2 - to.left - to.width / 2}px ${from.top + from.height / 2 - to.top - to.height / 2}px`,
-    scale: `${from.width / to.width} ${from.height / to.height}`, // ровно размер карточки
+    scale: `${from.width / to.width} ${from.height / to.height}`, // ровно размер источника
     opacity: 1,
   };
   const inCenter = { translate: "0px 0px", scale: "1 1", opacity: 1 };
-  return popup.animate(back ? [inCenter, inCard] : [inCard, inCenter], {
+  return dialog.animate(back ? [inCenter, inSource] : [inSource, inCenter], {
     duration: back ? 250 : 450,
     easing: back ? "ease-in" : "cubic-bezier(.2, 1.2, .35, 1)", // чуть перелетает и садится
     fill: back ? "forwards" : "none",
   });
 }
 
-function closePopup() {
-  popup.classList.add("closing"); // затемнение начинает гаснуть
-  const animation = fly(true);
-  if (!animation) return popup.close();
+function openDialog(dialog, source) {
+  askMotion();
+  dialog.source = source;
+  dialog.showModal();
+  fly(dialog, false);
+  // Карточка в списке исчезает, остаётся пустое место. Кнопки остаются на месте
+  if (source.classList.contains("card")) source.style.visibility = "hidden";
+}
+
+function closeDialog(dialog) {
+  dialog.classList.add("closing"); // затемнение начинает гаснуть
+  const animation = fly(dialog, true);
+  if (!animation) return dialog.close();
   animation.onfinish = () => {
-    popup.close();
+    dialog.close();
     animation.cancel();
   };
 }
 
-// Когда попап закрылся, возвращаем карточку на место
-popup.addEventListener("close", () => {
-  popup.classList.remove("closing");
-  openedFrom.style.visibility = "";
-});
+function setupDialog(dialog) {
+  // Когда попап закрылся, возвращаем карточку на место
+  dialog.addEventListener("close", () => {
+    dialog.classList.remove("closing");
+    dialog.source.style.visibility = "";
+    tilt(dialog, 0, 0);
+  });
+  // Клавиша Esc тоже закрывает с анимацией
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeDialog(dialog);
+  });
+  // Клик мимо попапа закрывает его
+  dialog.addEventListener("click", (event) => {
+    const box = dialog.getBoundingClientRect();
+    const outside = event.clientX < box.left || event.clientX > box.right ||
+                    event.clientY < box.top || event.clientY > box.bottom;
+    if ((event.target === dialog && outside) || event.target.closest(".x")) closeDialog(dialog); // мимо или крестик
+  });
 
-// Клавиша Esc тоже закрывает с анимацией
-popup.addEventListener("cancel", (event) => {
-  event.preventDefault();
-  closePopup();
-});
-
-// Клик мимо попапа закрывает его
-popup.addEventListener("click", (event) => {
-  const box = popup.getBoundingClientRect();
-  const outside = event.clientX < box.left || event.clientX > box.right ||
-                  event.clientY < box.top || event.clientY > box.bottom;
-  if (event.target === popup && outside) closePopup();
-});
+  // Палец или мышь: чем дальше от центра, тем сильнее наклон
+  dialog.addEventListener("pointermove", (event) => {
+    const box = dialog.getBoundingClientRect();
+    tilt(dialog, (event.clientX - box.left) / box.width * 2 - 1,
+                 (event.clientY - box.top) / box.height * 2 - 1);
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((name) =>
+    dialog.addEventListener(name, () => tilt(dialog, 0, 0)));
+}
 
 // Кнопки фильтров
 const filtersBox = document.querySelector("#filtersBox");
@@ -329,34 +345,27 @@ document.querySelector("#shops").innerHTML = Object.entries(shops)
     </a>`)
   .join("");
 
+setupDialog(popup);
 showCards("Всё");
 loadBooked(); // и сразу узнаём, что уже забронировали
 
-// ===== ОБЪЁМНЫЙ ПОПАП =====
+// ===== ОБЪЁМНЫЙ НАКЛОН =====
 let start = null; // как держали телефон, когда открыли попап
 
 // Наклоняем попап: x и y — числа от -1 до 1
-function tilt(x, y) {
+function tilt(dialog, x, y) {
   if (calm) return;
   const limit = (n) => Math.max(-1, Math.min(1, n));
-  popup.style.setProperty("--x", limit(x));
-  popup.style.setProperty("--y", limit(y));
+  dialog.style.setProperty("--x", limit(x));
+  dialog.style.setProperty("--y", limit(y));
 }
-
-// Палец или мышь: чем дальше от центра, тем сильнее наклон
-popup.addEventListener("pointermove", (event) => {
-  const box = popup.getBoundingClientRect();
-  tilt((event.clientX - box.left) / box.width * 2 - 1,
-       (event.clientY - box.top) / box.height * 2 - 1);
-});
-["pointerup", "pointercancel", "pointerleave", "close"].forEach((name) =>
-  popup.addEventListener(name, () => tilt(0, 0)));
 
 // Наклон телефона: сравниваем с тем положением, в котором открыли
 window.addEventListener("deviceorientation", (event) => {
-  if (!popup.open || event.gamma === null) return;
+  const dialog = document.querySelector("dialog[open]");
+  if (!dialog || event.gamma === null) return;
   start = start || { beta: event.beta, gamma: event.gamma };
-  tilt((event.gamma - start.gamma) / 20, (event.beta - start.beta) / 20);
+  tilt(dialog, (event.gamma - start.gamma) / 20, (event.beta - start.beta) / 20);
 });
 
 // iPhone даёт датчики наклона только с разрешения и только после нажатия
@@ -402,10 +411,6 @@ document.querySelector("#theme").onclick = () => {
 
 // ===== ПОДСКАЗКА «КАК ПОЛЬЗОВАТЬСЯ» =====
 const help = document.querySelector("#help");
-document.querySelector("#helpButton").onclick = () => help.showModal();
-help.querySelector(".x").onclick = () => help.close();
-help.addEventListener("click", (event) => {
-  const box = help.getBoundingClientRect();
-  const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
-  if (outside) help.close(); // клик мимо окна
-});
+setupDialog(help);
+const helpButton = document.querySelector("#helpButton");
+helpButton.onclick = () => openDialog(help, helpButton); // вылетает из кнопки «?»
