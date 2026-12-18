@@ -292,3 +292,7 @@ button, .button { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), backg
 }
 /* Нажатие: все кнопки слегка вдавливаются */
 button:active, .button:active { transform: scale(.94); }
+
+/* Фильтры: и фон при наведении, и нажатие меняются плавно (перебивает общую настройку кнопок) */
+nav button { transition: background-color .35s ease, transform .35s ease, color .25s .1s; }
+nav button:active { transform: scale(.96); }
