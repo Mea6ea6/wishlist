@@ -16,10 +16,10 @@ const apiUrl = "https://wishlist-ten-lilac.vercel.app/api/book";
 const shops = {
   wb:         { name: "Wildberries", about: "Маркетплейс", url: "https://www.wildberries.am" },
   ozon:       { name: "Ozon", about: "Маркетплейс", url: "https://ozon.am" },
-  hobbyGames: { name: "Hobby Games Армения", about: "Настолки и фигурки Funko Pop, доставка по Армении", url: "https://hobbygames.am/nastolnie" },
-  hobbyAm:    { name: "Hobby.am", about: "Настолки и Funko Pop в Ереване", url: "https://hobby.am/en/" },
-  reyma:      { name: "Reyma", about: "Представитель LEGO в Армении", url: "http://www.reyma.am" },
-  begemotik:  { name: "Бегемотик", about: "Сеть магазинов игрушек в Армении", url: "https://begemotik.am" },
+  hobbyGames: { name: "Hobby Games", about: "Настолки и Funko Pop", url: "https://hobbygames.am/nastolnie" },
+  hobbyAm:    { name: "Hobby.am", about: "Настолки и Funko Pop", url: "https://hobby.am/en/" },
+  reyma:      { name: "Reyma", about: "Официально LEGO", url: "http://www.reyma.am" },
+  begemotik:  { name: "Бегемотик", about: "Магазины игрушек", url: "https://begemotik.am" },
 };
 
 // Свои значки магазинов: только линии, рисуются цветом текста
