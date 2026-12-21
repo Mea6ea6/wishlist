@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Вишлист Игоря</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/header.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/popup.css">
+  <link rel="stylesheet" href="css/effects.css">
   <script>
     // Тему ставим сразу, чтобы страница не мигала: сохранённую или как на телефоне
     let saved = null;
@@ -23,7 +28,7 @@
   </button>
   <button id="helpButton" class="glass" aria-label="Что нужно знать"><b>?</b></button>
   <header>
-    <!-- Имя меняется в самом верху script.js -->
+    <!-- The name is set in js/config.js -->
     <h1><span class="title">Вишлист</span><span class="name">Игоря</span></h1>
     <p class="hello"><b>Если ты видишь этот сайт, то ты либо приглашён, либо мой фанат.</b></p>
   </header>
@@ -36,27 +41,29 @@
   <p class="sub">(необязательно здесь)</p>
   <section id="shops"></section>
 
-  <!-- Попап: один на весь сайт, script.js меняет в нём текст -->
+  <!-- Popup: one for the whole site, js/itemPopup.js fills it -->
   <dialog id="popup"></dialog>
 
-  <!-- Окно «Что нужно знать»: открывается кнопкой вверху -->
+  <!-- «What you should know» window, opened by the button at the top -->
   <dialog id="help">
     <button class="x" aria-label="Закрыть">✕</button>
     <h3>Что нужно знать</h3>
-    <!-- Таймер до дня рождения, заполняет script.js -->
+    <!-- Birthday countdown, filled by js/help.js -->
     <section id="birthday">
-      <p>До дня рождения (8 января 2027) осталось</p>
+      <p>До дня рождения (<span id="birthdayDate"></span>) осталось</p>
       <div id="timer"></div>
     </section>
     <ul>
       <li>Нажми на карточку, чтобы узнать подробности. Там же можно <b>забронировать</b> подарок: регистрация не нужна, другие увидят, что он занят.</li>
+      <li><b>★</b> отмечено то, что я жду больше всего. Остальное тоже будет приятно получить.</li>
       <li>Хэштеги на карточке подсказывают, к какой категории вещь относится. Магазины внизу страницы: ищи там или где удобнее.</li>
       <li>Уже придумал, что подарить? Не меняй выбор: этот список — подсказка, а не инструкция.</li>
       <li>Мне ближе эти вселенные: <b>Baldur's Gate 3, JoJo, «Во все тяжкие», «Лучше звоните Солу», хорроры («Крик», Resident Evil и т. п.) и мир Толкина</b>.</li>
+      <li>Мои игры и хотелки по настолкам: <a href="https://boardgamegeek.com/user/Mea6ea6" target="_blank" rel="noopener">профиль на BoardGameGeek</a>.</li>
       <li>Буду рад и любой вещи, с которой вы меня ассоциируете. Один общий подарок от всех — тоже отлично!</li>
     </ul>
   </dialog>
 
-  <script src="script.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

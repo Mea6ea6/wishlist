@@ -1,0 +1,22 @@
+/* ===== Наведение: всё только увеличивается, без движения вверх и вниз ===== */
+@media (hover: hover) {
+  .card:hover, .shop:hover { transform: scale(1.03); background-color: var(--shine); }
+  .card:hover .picture, .shop:hover svg { transform: rotate(-8deg) scale(1.12); background: var(--text); color: var(--bg); }
+  .card:hover .picture span { filter: none; }
+
+  #theme:hover, #helpButton:hover { transform: scale(1.1); background-color: var(--shine); }
+  #theme:hover svg { rotate: 25deg; }
+  #helpButton:hover { transform: scale(1.1) rotate(-8deg); }
+
+  nav button:not(.active):hover { background-color: rgba(255, 255, 255, .6); }
+  :root[data-theme="dark"] nav button:not(.active):hover { background-color: rgba(255, 255, 255, .16); }
+
+  .x:hover { rotate: 90deg; transform: scale(1.1); background: var(--text); color: var(--bg); }
+  .book:not(:disabled):hover, .button:hover { transform: scale(1.04); }
+  .book:not(.primary):not(:disabled):hover, .button:hover { background: var(--shine); }
+}
+
+/* Нажатие: все кнопки слегка вдавливаются (идёт после наведения, поэтому сильнее его) */
+.card:active, .shop:active, .button:active, .x:active, nav button:active,
+.book:not(:disabled):active, #theme:active, #helpButton:active { transform: scale(.94); }
+#theme:active svg { rotate: 60deg; }

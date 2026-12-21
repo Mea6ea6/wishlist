@@ -3,9 +3,10 @@
 import { put, list, get, del } from "@vercel/blob";
 import { createHash } from "node:crypto";
 
-// Каким сайтам можно обращаться к этому адресу
+// Which site may call this API. Set ALLOWED_ORIGIN in the Vercel project settings
+// (for example https://your-name.github.io); the default is the original site.
 const headers = {
-  "Access-Control-Allow-Origin": "https://mea6ea6.github.io",
+  "Access-Control-Allow-Origin": process.env.ALLOWED_ORIGIN || "https://mea6ea6.github.io",
   "Access-Control-Allow-Methods": "GET, POST, DELETE",
   "Access-Control-Allow-Headers": "Content-Type",
   "Cache-Control": "no-store",
