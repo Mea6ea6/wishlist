@@ -75,7 +75,9 @@ export function setupFilters(onSelect) {
     showEdges();
   };
 
-  const labels = [ALL, ...(items.some((i) => i.top) ? Object.keys(itemFilters) : []), ...new Set(items.map((i) => i.cat))];
+  // Order: all, categories, most wanted, then booking filters (added when the backend answers)
+  const used = Object.keys(categories).filter((cat) => items.some((i) => i.cat === cat));
+  const labels = [ALL, ...used, ...(items.some((i) => i.top) ? Object.keys(itemFilters) : [])];
   labels.forEach(addFilter);
   filters.querySelector("button").classList.add("active");
   window.addEventListener("resize", refresh);
