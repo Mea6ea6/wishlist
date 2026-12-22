@@ -3,8 +3,9 @@
 import { apiUrl } from "./config.js";
 import { load, save } from "./utils.js";
 
-// Booking id of a gift. Changing a gift's category or name would "lose" its booking.
-export const idOf = (item) => `${item.cat}/${item.name}`;
+// Booking id of a gift: `category/id`, where id falls back to the name. Changing it would "lose" the booking,
+// so when a booked gift is renamed, keep its old name in the optional `id` field.
+export const idOf = (item) => `${item.cat}/${item.id ?? item.name}`;
 
 // Secret key of this browser: only it can remove its own bookings
 let token = load("token");

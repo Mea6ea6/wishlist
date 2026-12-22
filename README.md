@@ -71,11 +71,11 @@ Then open http://localhost:8000. Without a reachable API the site works as a pla
 ## Make it yours
 
 1. **Name, API address, birthday, shops:** `js/config.js`.
-2. **Gifts and categories:** `js/data/items.js`. Copy a line and change the text. Add `top: true` to mark a gift as most wanted, or `img: "images/file.jpg"` for a picture instead of an emoji.
+2. **Gifts and categories:** `js/data/items.js`. Copy a line and change the text. Add `id: "old name"` when you rename a booked gift (see the note below). Add `top: true` to mark a gift as most wanted, or `img: "images/file.jpg"` for a picture instead of an emoji.
 3. **Page texts** (title, help window): `index.html`.
 4. **Colours:** `css/theme.css`.
 
-> A gift's booking id is `category/name`. If you rename a gift or move it to another category after it was booked, its booking is lost.
+> A gift's booking id is `category/id`, where `id` is the optional `id` field of the gift and defaults to its `name`. If you rename a gift that was already booked, put its old name into `id` (for example `id: "Catan", name: "Колонизаторы"`) so the booking stays. Moving a gift to another category still loses its booking.
 
 ## Booking backend
 
