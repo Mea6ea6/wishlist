@@ -33,5 +33,8 @@ h2 { margin: 48px 0 4px; text-align: center; font-size: 28px; letter-spacing: -.
 .shop small { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.3; }
 
 
-/* Star before the name of a "most wanted" gift */
+/* Star before the name of a "priority" gift */
 .star { margin-right: 4px; }
+
+/* Long names are cut with an ellipsis after two lines */
+.card .head > b { min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }

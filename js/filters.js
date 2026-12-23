@@ -1,4 +1,4 @@
-// Filter buttons: all, most wanted, categories and (when the backend answers) bookings.
+// Filter buttons: all, priority, categories and (when the backend answers) bookings.
 import { items, categories } from "./data/items.js";
 import { stateOf, idOf } from "./booking.js";
 import { calm, $ } from "./utils.js";
@@ -11,7 +11,7 @@ let current = ALL;
 export const getCurrent = () => current;
 
 // Filters that look at the gift itself, and filters that look at its booking
-const itemFilters = { "★ Очень жду": (item) => item.top };
+const itemFilters = { "★ В приоритете": (item) => item.top };
 const bookingFilters = {
   "Забронированные": (id) => stateOf(id) !== "free",
   "Не забронированные": (id) => stateOf(id) === "free",
@@ -75,7 +75,7 @@ export function setupFilters(onSelect) {
     showEdges();
   };
 
-  // Order: all, categories, most wanted, then booking filters (added when the backend answers)
+  // Order: all, categories, priority, then booking filters (added when the backend answers)
   const used = Object.keys(categories).filter((cat) => items.some((i) => i.cat === cat));
   const labels = [ALL, ...used, ...(items.some((i) => i.top) ? Object.keys(itemFilters) : [])];
   labels.forEach(addFilter);

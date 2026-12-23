@@ -12,7 +12,7 @@ A small, build-free wishlist site: gift cards with descriptions, filters, popups
 ## Features
 
 - Gift cards with a short text, hashtags and a popup with details
-- Filters by category, a **★ most wanted** filter, and booking filters (booked, free, mine)
+- Filters by category, a **★ priority** filter, and booking filters (booked, free, mine)
 - Booking without registration: everyone sees that a gift is taken, only the browser that booked it can cancel
 - Light and dark themes, glass interface, popups that fly out of the tapped card with a 3D tilt
 - A birthday countdown computed live in the browser
@@ -71,7 +71,7 @@ Then open http://localhost:8000. Without a reachable API the site works as a pla
 ## Make it yours
 
 1. **Name, API address, birthday, shops:** `js/config.js`.
-2. **Gifts and categories:** `js/data/items.js`. Copy a line and change the text. Add `id: "old name"` when you rename a booked gift (see the note below). Add `top: true` to mark a gift as most wanted, or `img: "images/file.jpg"` for a picture instead of an emoji.
+2. **Gifts and categories:** `js/data/items.js`. Copy a line and change the text. Add `id: "old name"` when you rename a booked gift (see the note below). Add `top: true` to mark a gift as priority, or `img: "images/file.jpg"` for a picture instead of an emoji.
 3. **Page texts** (title, help window): `index.html`.
 4. **Colours:** `css/theme.css`.
 
