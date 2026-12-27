@@ -16,10 +16,13 @@ export function setupFilters(onSelect) {
   const addFilter = (label) => {
     const button = document.createElement("button");
     button.textContent = label;
+    button.setAttribute("aria-pressed", "false");
     button.onclick = () => {
       const old = filters.querySelector(".active");
       old.classList.remove("active");
+      old.setAttribute("aria-pressed", "false");
       button.classList.add("active");
+      button.setAttribute("aria-pressed", "true");
       movePill(old, button);
       setCurrent(label);
       onSelect(label);
@@ -45,7 +48,9 @@ export function setupFilters(onSelect) {
   const used = Object.keys(categories).filter((cat) => items.some((i) => i.cat === cat));
   const labels = [ALL, ...used, ...(items.some((i) => i.top) ? Object.keys(itemFilters) : [])];
   labels.forEach(addFilter);
-  filters.querySelector("button").classList.add("active");
+  const first = filters.querySelector("button");
+  first.classList.add("active");
+  first.setAttribute("aria-pressed", "true");
   window.addEventListener("resize", refresh);
   document.fonts.ready.then(refresh); // the font changes button widths after it loads
   refresh();

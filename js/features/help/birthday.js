@@ -4,7 +4,7 @@ import { birthday } from "../../config.js";
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
-export const DAY = 24 * HOUR;
+const DAY = 24 * HOUR;
 
 const pad = (n) => String(n).padStart(2, "0");
 const at = (year) => Date.parse(`${year}-${pad(birthday.month)}-${pad(birthday.day)}T00:00:00${birthday.offset}`);

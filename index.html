@@ -36,7 +36,7 @@
     <p class="hello"><b>Если ты видишь этот сайт, то ты либо приглашён, либо мой фанат.</b></p>
   </header>
 
-  <div id="filtersBox" class="glass"><nav id="filters"></nav></div>
+  <div id="filtersBox" class="glass"><nav id="filters" aria-label="Фильтры"></nav></div>
 
   <main id="cards"></main>
 
@@ -48,9 +48,9 @@
   <dialog id="popup"></dialog>
 
   <!-- «What you should know» window, opened by the button at the top -->
-  <dialog id="help">
+  <dialog id="help" aria-labelledby="helpTitle">
     <button class="x" aria-label="Закрыть">✕</button>
-    <h3>Что нужно знать</h3>
+    <h3 id="helpTitle">Что нужно знать</h3>
     <!-- Birthday countdown, filled by js/help.js -->
     <section id="birthday">
       <p>До дня рождения (<span id="birthdayDate"></span>) осталось</p>

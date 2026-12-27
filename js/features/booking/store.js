@@ -2,7 +2,7 @@
 import { load, save } from "../../core/storage.js";
 import { bookingEnabled, request } from "./api.js";
 
-export const BOOKINGS_EVENT = "bookings";
+const BOOKINGS_EVENT = "bookings";
 export const STATE = { FREE: "free", MINE: "mine", TAKEN: "taken" };
 
 // Secret key of this browser: only it can remove its own bookings

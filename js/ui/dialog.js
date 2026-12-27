@@ -32,6 +32,7 @@ export function openDialog(dialog, source) {
   active = dialog;
   startSensorTilt(dialog);
   dialog.source = source;
+  dialog.sourceHadFocus = document.activeElement === source;
   dialog.showModal();
   fly(dialog, false);
   // The card disappears from the list and leaves an empty place; buttons stay where they are
@@ -53,7 +54,11 @@ export function setupDialog(dialog, { onClose } = {}) {
   dialog.addEventListener("close", () => {
     active = null;
     dialog.classList.remove("closing");
-    if (dialog.source) dialog.source.style.visibility = "";
+    if (dialog.source) {
+      dialog.source.style.visibility = "";
+      // A hidden card cannot keep the focus, so give it back to keyboard users
+      if (dialog.sourceHadFocus) dialog.source.focus({ preventScroll: true });
+    }
     tilt(dialog, 0, 0);
     stopSensorTilt();
     onClose?.();

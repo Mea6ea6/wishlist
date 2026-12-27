@@ -3,7 +3,7 @@
 export const $ = (selector) => document.querySelector(selector);
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-export const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ESCAPES[char]);
+const esc = (value) => String(value).replace(/[&<>"']/g, (char) => ESCAPES[char]);
 
 // A string that is already safe markup and must not be escaped again
 class Markup {

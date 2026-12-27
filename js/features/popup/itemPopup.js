@@ -14,6 +14,7 @@ export function openPopup(item, card) {
     <p>${item.more || item.about}</p>
     ${tagsHtml(item)}
     <div class="bookbox"></div>`;
+  popup.setAttribute("aria-label", item.name);
   renderBookBox(popup.querySelector(".bookbox"), idOf(item));
   openDialog(popup, card);
 }
