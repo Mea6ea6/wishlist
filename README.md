@@ -27,36 +27,83 @@ A small, build-free wishlist site: gift cards with descriptions, filters, popups
   <img src="docs/screenshots/mobile.png" alt="Mobile layout" width="30%">
 </p>
 
-## Project structure
+## Architecture
+
+Plain ES modules and CSS files: no build step, so the repository is published to GitHub Pages as it is. All paths are relative and work from a sub-folder such as `https://<name>.github.io/wishlist/`.
 
 ```
-index.html            page markup
-assets/               favicon and touch icon
+index.html                page markup, loads the CSS files and js/main.js
+assets/                   favicon and touch icon
 css/
-  theme.css           colours for light and dark themes
-  base.css            reset, background, glass surfaces
-  header.css          title, round buttons, filter bar
-  cards.css           gift cards, hashtags, shops
-  popup.css           popups and the help window
-  effects.css         hover and press effects
+  base/    theme.css      colour tokens for light and dark themes
+           base.css       reset, background, glass surfaces, buttons
+           effects.css    hover and press effects (loaded last on purpose)
+  layout/  header.css     title, round buttons
+  components/
+           filters.css    filter bar and the moving drop
+           cards.css      gift cards and hashtags
+           shops.css      shop links at the bottom
+           popup.css      popup windows and the booking button
+           help.css       «What you should know» window
 js/
-  main.js             entry point, wires the modules together
-  config.js           owner name, API address, birthday, shops
-  data/items.js       categories and the list of gifts
-  render.js           draws the cards and booking labels
-  filters.js          filter buttons and the moving highlight
-  itemPopup.js        popup of one gift
-  dialog.js           shared popup behaviour (fly-out, close, tilt)
-  tilt.js             3D tilt by pointer and by phone sensors
-  booking.js          booking state and requests to the API
-  help.js             help window and birthday countdown
-  cardHtml.js         small markup helpers
-  shops.js            shop cards
-  theme.js            theme button
-  utils.js            storage and DOM helpers
-api/book.js           serverless booking API (Vercel Functions)
-docs/screenshots/     images used in this README
+  main.js                 entry point: wires the features together
+  config.js               owner name, API address, birthday, shops
+  data/    items.js       categories and the list of gifts
+           itemId.js      booking id of a gift
+  core/    dom.js         $, html`` template with escaping
+           storage.js     safe localStorage
+           motion.js      «reduce motion» flag
+  ui/      dialog.js      shared popup behaviour (fly-out, close, focus)
+           tilt.js        3D tilt by pointer and by phone sensors
+           itemMarkup.js  picture, hashtags and star of a gift
+  features/
+    booking/ api.js       the only place that calls the backend
+             store.js     booking state and the "bookings" event
+             bookBox.js   booking button inside a popup
+    cards/   cards.js     draws the cards and booking labels
+    filters/ filterState.js  chosen filter and what it lets through
+             filterBar.js    buttons, edge shadows
+             pill.js         the moving drop
+    popup/   itemPopup.js popup of one gift
+    help/    help.js      help window
+             birthday.js  countdown maths
+    shops/   shops.js     shop links
+    theme/   theme.js     light / dark button
+api/book.js               serverless booking API (Vercel Functions)
+tests/                    checks, see below
+docs/                     screenshots and the code review
 ```
+
+Dependencies only point downwards: `features` use `ui`, `core` and `data`; `ui` uses `core`; nothing imports `main.js`. `node tests/modules.mjs` checks this (no cycles, no unused exports).
+
+### How to add a gift
+
+Open `js/data/items.js` and copy a line:
+
+```js
+{ cat: "Игры", icon: "🎲", name: "Название", about: "Короткий текст для карточки.", more: "Длинный текст для окна (необязательно).", tags: "слово другое_слово", top: true },
+```
+
+`cat` must be one of the keys of `categories`. The list is sorted by name automatically. Texts are escaped, so `&` and quotes are safe. The booking id is `cat/name`; see the note below before renaming a booked gift.
+
+### How booking works
+
+1. On load `loadBooked()` asks `GET /api/book` for the list of booked ids. If the backend answers, the booking filters appear; if not, the site stays a plain list and popups say that booking is unavailable.
+2. Each browser makes a random secret token (kept in `localStorage`) and remembers its own bookings (`mine`).
+3. The button in a popup sends `POST` (book) or `DELETE` (cancel) with `{ id, token }`. The server stores one blob per booking, named after the id, with the SHA-256 hash of the token inside. Only the same token can cancel it.
+4. After every change `store.js` dispatches a `bookings` event on `document`; the cards and the filters listen to it and redraw. On an error (someone was faster, the connection dropped) the list is reloaded and the popup shows a hint.
+
+### Checks
+
+```bash
+node --test tests/api.test.mjs   # API contract with an in-memory blob store
+node tests/modules.mjs           # imports resolve, no cycles, no unused exports
+node tests/ids.mjs > ids.json    # every booking id; compare with an earlier dump after a refactor
+python3 tests/e2e.py OUT_DIR     # Playwright walk-through with a mocked API, writes screenshots + a text report
+python3 tests/pixeldiff.py A B   # compares two screenshot folders
+```
+
+The end-to-end script needs `pip install playwright pillow` and a Chromium for Playwright. It uses reduced motion, so two runs of the same code give identical screenshots.
 
 ## Run locally
 
@@ -73,7 +120,7 @@ Then open http://localhost:8000. Without a reachable API the site works as a pla
 1. **Name, API address, birthday, shops:** `js/config.js`.
 2. **Gifts and categories:** `js/data/items.js`. Copy a line and change the text. Add `id: "old name"` when you rename a booked gift (see the note below). Add `top: true` to mark a gift as priority, or `img: "images/file.jpg"` for a picture instead of an emoji.
 3. **Page texts** (title, help window): `index.html`.
-4. **Colours:** `css/theme.css`.
+4. **Colours:** `css/base/theme.css`.
 
 > A gift's booking id is `category/id`, where `id` is the optional `id` field of the gift and defaults to its `name`. If you rename a gift that was already booked, put its old name into `id` (for example `id: "Catan", name: "Колонизаторы"`) so the booking stays. Moving a gift to another category still loses its booking.
 

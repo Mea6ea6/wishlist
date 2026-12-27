@@ -2,5 +2,8 @@
   "type": "module",
   "dependencies": {
     "@vercel/blob": "^2.3.0"
+  },
+  "scripts": {
+    "test": "node --test tests/api.test.mjs && node tests/modules.mjs"
   }
 }
