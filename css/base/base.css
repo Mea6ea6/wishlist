@@ -1,4 +1,4 @@
-/* ===== Основа ===== */
+/* ===== Base ===== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
@@ -11,7 +11,7 @@ body {
   background: var(--bg);
 }
 
-/* Серые пятна на фоне: без них стеклу нечего размывать */
+/* Grey spots in the background: without them the glass has nothing to blur */
 body::before {
   content: "";
   position: fixed;
@@ -32,11 +32,10 @@ button, .button {
   transition: transform .2s ease, background-color .2s, color .2s, rotate .3s;
 }
 
-/* Стекло с размытием: только там, где оно нужно (карточкам размытие не даём, так сайт легче) */
+/* Glass with blur: only where it is needed (cards get no blur, so the page stays light) */
 .glass {
   background: var(--glass);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   box-shadow: inset 0 1px 0 var(--shine), 0 8px 24px var(--shadow);
 }
-

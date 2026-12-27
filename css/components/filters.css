@@ -1,0 +1,24 @@
+/* ===== Filters: a glass bar with a scrollable row of buttons ===== */
+#filtersBox {
+  position: sticky;
+  top: 8px;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 16px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); /* denser than usual glass so the text stays readable */
+}
+nav { position: relative; display: flex; gap: 4px; padding: 8px; border-radius: 99px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav button { position: relative; padding: 12px 16px; border-radius: 99px; background: transparent; white-space: nowrap; transition: background-color .35s ease, color .25s .1s, transform .2s; }
+nav button.active { color: var(--bg); } /* the text changes colour when the drop is under it */
+
+/* The drop under the chosen button, moved by js/features/filters/pill.js */
+.pill { position: absolute; top: 8px; bottom: 8px; left: 0; border-radius: 99px; background: var(--text); }
+
+/* Shadows at the edges: show that there are more buttons to the side */
+#filtersBox::before, #filtersBox::after { content: ""; position: absolute; top: 0; bottom: 0; width: 48px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .25s; }
+#filtersBox::before { left: 0; border-radius: 99px 0 0 99px; background: linear-gradient(to right, var(--edge), transparent); }
+#filtersBox::after { right: 0; border-radius: 0 99px 99px 0; background: linear-gradient(to left, var(--edge), transparent); }
+#filtersBox.more-left::before, #filtersBox.more-right::after { opacity: 1; }

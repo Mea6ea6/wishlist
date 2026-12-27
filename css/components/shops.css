@@ -1,0 +1,9 @@
+/* ===== Shops ===== */
+h2 { margin: 48px 0 4px; text-align: center; font-size: 28px; letter-spacing: -.02em; }
+.sub { margin-bottom: 16px; text-align: center; font-size: 14px; color: var(--muted); }
+#shops { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.shop { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 16px; }
+.shop svg { flex: none; width: 32px; height: 32px; padding: 6px; border-radius: 10px; background: var(--shadow); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease, background-color .2s; }
+.shop span { display: flex; flex-direction: column; min-width: 0; }
+.shop b { font-size: 13px; }
+.shop small { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.3; }

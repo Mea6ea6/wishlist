@@ -1,0 +1,38 @@
+/* ===== Header ===== */
+h1 { display: flex; flex-direction: column; align-items: center; text-align: center; font-weight: 800; line-height: .95; letter-spacing: -.04em; }
+h1 .title { font-size: clamp(28px, 8vw, 48px); letter-spacing: -.02em; }
+h1 .name { --letters: 5; font-size: min(26vw, 150vw / var(--letters), 180px); line-height: 1.05; }
+
+.hello { width: 100%; margin: 12px 0 20px; text-align: center; text-wrap: balance; font-size: clamp(14px, 3.6vw, 18px); line-height: 1.5; color: var(--text); }
+
+/* The name: silver shimmer */
+.name {
+  display: inline-block;
+  padding: 0 .06em .08em 0; /* so the letters are not cut off */
+  background: linear-gradient(110deg, var(--text) 20%, var(--muted) 40%, var(--silver) 50%, var(--muted) 60%, var(--text) 80%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 5s linear infinite;
+}
+:root[data-theme="dark"] .name { background-image: linear-gradient(110deg, var(--text) 20%, var(--silver) 40%, var(--silver-light) 50%, var(--silver) 60%, var(--text) 80%); }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -66.6% 0; } }
+@media (prefers-reduced-motion: reduce) { .name { animation: none; background-position: 50% 0; } }
+
+/* Round buttons in the top right corner */
+#theme, #helpButton {
+  position: absolute;
+  top: 16px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+#theme { right: 16px; }
+#helpButton { right: 68px; font-size: 18px; font-weight: 800; }
+#theme svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .3s; }
+/* The button shows a moon in the light theme and a sun in the dark one */
+#theme .sun, :root[data-theme="dark"] #theme .moon { display: none; }
+:root[data-theme="dark"] #theme .sun { display: block; }
