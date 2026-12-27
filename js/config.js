@@ -7,8 +7,8 @@ export const ownerName = "Игоря";
 // Leave it empty to hide the booking buttons.
 export const apiUrl = "https://wishlist-ten-lilac.vercel.app/api/book";
 
-// Birthday for the countdown in the help window (month 1-12, day, time zone offset).
-export const birthday = { month: 1, day: 8, offset: "+04:00" };
+// Birthday for the countdown in the help window (month 1-12, day, UTC offset and the matching time zone name).
+export const birthday = { month: 1, day: 8, offset: "+04:00", timeZone: "Asia/Yerevan" };
 
 // Shops shown at the bottom. These are not product links, only places where such things are usually sold.
 export const shops = {

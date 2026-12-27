@@ -1,8 +1,14 @@
 // All popups fly the same way: out of the element that was tapped, with a 3D tilt.
 // To make a new popup: add <dialog>, call setupDialog(dialog) once
 // and open it with openDialog(dialog, element_it_flies_from).
-import { calm } from "./utils.js";
-import { tilt, onTilt, askMotion } from "./tilt.js";
+import { calm } from "../core/motion.js";
+import { tilt, startSensorTilt, stopSensorTilt } from "./tilt.js";
+
+const OPEN_MS = 450;
+const CLOSE_MS = 250;
+
+let active = null; // the dialog that is open right now
+export const hasOpenDialog = () => active !== null;
 
 // From the source to the centre, or back when back = true
 function fly(dialog, back) {
@@ -16,15 +22,15 @@ function fly(dialog, back) {
   };
   const inCenter = { translate: "0px 0px", scale: "1 1", opacity: 1 };
   return dialog.animate(back ? [inCenter, inSource] : [inSource, inCenter], {
-    duration: back ? 250 : 450,
+    duration: back ? CLOSE_MS : OPEN_MS,
     easing: back ? "ease-in" : "cubic-bezier(.2, 1.2, .35, 1)", // overshoots a little and settles
     fill: back ? "forwards" : "none",
   });
 }
 
 export function openDialog(dialog, source) {
-  askMotion();
-  window.addEventListener("deviceorientation", onTilt);
+  active = dialog;
+  startSensorTilt(dialog);
   dialog.source = source;
   dialog.showModal();
   fly(dialog, false);
@@ -32,7 +38,7 @@ export function openDialog(dialog, source) {
   if (source.classList.contains("card")) source.style.visibility = "hidden";
 }
 
-export function closeDialog(dialog) {
+function closeDialog(dialog) {
   dialog.classList.add("closing"); // the dimmed background starts to fade
   const animation = fly(dialog, true);
   if (!animation) return dialog.close();
@@ -45,10 +51,11 @@ export function closeDialog(dialog) {
 // onClose runs after the popup is closed and the card is back in place
 export function setupDialog(dialog, { onClose } = {}) {
   dialog.addEventListener("close", () => {
+    active = null;
     dialog.classList.remove("closing");
-    dialog.source.style.visibility = "";
+    if (dialog.source) dialog.source.style.visibility = "";
     tilt(dialog, 0, 0);
-    window.removeEventListener("deviceorientation", onTilt); // the sensor is needed only while a popup is open
+    stopSensorTilt();
     onClose?.();
   });
   // Esc also closes with the animation

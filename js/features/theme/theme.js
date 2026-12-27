@@ -1,6 +1,7 @@
 // Light / dark theme button. The saved theme is applied by a tiny inline script in index.html
 // before the page is drawn, so the page does not flash.
-import { $, save } from "./utils.js";
+import { $ } from "../../core/dom.js";
+import { save } from "../../core/storage.js";
 
 export function setupTheme() {
   $("#theme").onclick = () => {
