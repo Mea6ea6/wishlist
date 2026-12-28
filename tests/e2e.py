@@ -15,7 +15,7 @@ os.makedirs(OUT, exist_ok=True)
 # request to fonts.googleapis.com answer with the same @font-face rules and files, so an old commit can be
 # compared pixel by pixel with the self-hosted version (the sandbox cannot reach Google).
 FONTS_FROM = os.environ.get("WL_FONTS_FROM")
-BOOKED = ["Игры/Catan", "Дополнения/Root: The Underworld Expansion"]
+BOOKED = ["Игры/Catan", "Дополнения/Корни: Подземный мир"]
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -144,6 +144,40 @@ async def main():
         print("theme after click:", await pg.evaluate("document.documentElement.dataset.theme"))
         print("errors", pg.errors)
 
+        # Counter and sort
+        print("counter:", await pg.inner_text("#counter"), "| sort:", await pg.locator("#sort button").all_inner_texts(),
+              "| free-first enabled:", await pg.locator("#sort button >> nth=1").is_enabled())
+        names = "[...document.querySelectorAll('.card')].map(c => c.dataset.id)"
+        alpha = await pg.evaluate(names)
+        await pg.click("#sort button:has-text('Сначала свободные')")
+        await pg.mouse.move(2, 2)
+        await pg.wait_for_timeout(600)
+        free_first = await pg.evaluate(names)
+        flags = await pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.classList.contains('booked'))")
+        print("free first: booked at the end", flags == [False] * 53 + [True] * 2, "| free part keeps alphabetical order",
+              free_first[:53] == [i for i in alpha if i not in BOOKED], "| booked part alphabetical", free_first[53:] == [i for i in alpha if i in BOOKED],
+              "| same cards", sorted(free_first) == sorted(alpha))
+        await shot(pg, "sort-free-first")
+        await pg.click(".card:has-text('Корни: Мародёры')")
+        await pg.wait_for_timeout(500)
+        await pg.click("#popup .book.primary")
+        await pg.wait_for_timeout(500)
+        print("counter after booking:", await pg.inner_text("#counter"))
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(600)
+        print("booked card moved to the end:", (await pg.evaluate(names))[-3:] .count("Дополнения/Корни: Мародёры") == 1,
+              "| cards", await pg.locator(".card").count())
+        await pg.click(".card:has-text('Корни: Мародёры')")
+        await pg.wait_for_timeout(400)
+        await pg.click("#popup .book.primary")
+        await pg.wait_for_timeout(400)
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_timeout(600)
+        print("counter after cancel:", await pg.inner_text("#counter"), "| back among free:", (await pg.evaluate(names))[:53] == [i for i in alpha if i not in BOOKED])
+        await pg.click("#sort button:has-text('По алфавиту')")
+        await pg.wait_for_timeout(600)
+        print("alphabetical again:", await pg.evaluate(names) == alpha)
+
         # Markup of every card and every popup must stay the same: hash + dump for diffing
         dump = await pg.evaluate("""async () => {
           const out = {cards: [], popups: []};
@@ -192,6 +226,19 @@ async def main():
         await pg.wait_for_timeout(500)
         await shot(pg, "help-dark")
 
+        # Phone: counter and sort fit the screen
+        pg = await page(b, M)
+        print("mobile tools:", await pg.inner_text("#counter"), "| overflow", await pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"))
+        await pg.evaluate("document.querySelector('#tools').scrollIntoView({block: 'center'})")
+        await pg.mouse.move(2, 2)
+        await pg.wait_for_timeout(400)
+        await shot(pg, "mobile-tools")
+        await pg.click("#sort button >> nth=1")
+        await pg.wait_for_timeout(500)
+        print("mobile free first first card booked:", await pg.evaluate("document.querySelector('.card').classList.contains('booked')"))
+        pg = await page(b, {"width": 320, "height": 640})
+        print("320px overflow", await pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"))
+
         # Phone: help window must scroll on a short screen
         pg = await page(b, {"width": 390, "height": 600}, touch=True)
         await pg.tap("#helpButton")
@@ -201,6 +248,7 @@ async def main():
 
         # Backend down: no booking filters, popup explains
         pg = await page(b, D, api="down")
+        print("down counter:", await pg.inner_text("#counter"), "| free-first enabled:", await pg.locator("#sort button >> nth=1").is_enabled())
         print("down filters", await pg.locator("#filters button").all_inner_texts())
         await pg.click(".card >> nth=0")
         await pg.wait_for_timeout(400)

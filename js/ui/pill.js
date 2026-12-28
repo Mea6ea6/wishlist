@@ -1,5 +1,5 @@
 // The drop under the chosen filter button; when there is an old button, the drop flows from it.
-import { calm } from "../../core/motion.js";
+import { calm } from "../core/motion.js";
 
 const FLOW_MS = 500;
 

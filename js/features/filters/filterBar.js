@@ -3,7 +3,7 @@ import { items, categories } from "../../data/items.js";
 import { $ } from "../../core/dom.js";
 import { onBookingsChange } from "../booking/store.js";
 import { ALL, setCurrent, itemFilters, bookingFilters } from "./filterState.js";
-import { createPill } from "./pill.js";
+import { createPill } from "../../ui/pill.js";
 
 const EDGE_GAP = 2; // px of scroll that do not count as "more to scroll"
 

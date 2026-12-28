@@ -1,0 +1,13 @@
+/* ===== Counter and sort buttons under the filters ===== */
+#tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 0 4px 16px; }
+#counter { font-size: 14px; font-weight: 600; color: var(--muted); }
+#counter[hidden] { display: none; }
+
+/* The sort buttons are the filter chips made a little smaller (same look, same moving drop) */
+#sortBox { width: fit-content; max-width: 100%; border-radius: 99px; background: color-mix(in srgb, var(--bg) 88%, transparent); }
+#sort { padding: 4px; }
+#sort button { padding: 8px 14px; font-size: 13px; }
+#sort .pill { top: 4px; bottom: 4px; }
+#sort button:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 560px) { #tools { flex-direction: column; justify-content: center; } }

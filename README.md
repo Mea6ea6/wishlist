@@ -42,6 +42,7 @@ css/
   layout/  header.css     title, round buttons
   components/
            filters.css    filter bar and the moving drop
+           tools.css      booking counter and sort buttons
            cards.css      gift cards and hashtags
            shops.css      shop links at the bottom
            popup.css      popup windows and the booking button
@@ -56,6 +57,7 @@ js/
            motion.js      «reduce motion» flag
   ui/      dialog.js      shared popup behaviour (fly-out, close, focus)
            tilt.js        3D tilt by pointer and by phone sensors
+           pill.js        the moving drop under the chosen chip (filters and sort)
            itemMarkup.js  picture, hashtags and star of a gift
   features/
     booking/ api.js       the only place that calls the backend
@@ -69,6 +71,9 @@ js/
     help/    help.js      help window
              birthday.js  countdown maths
     shops/   shops.js     shop links
+    counter/ counter.js   «Забронировано N из M»
+    sort/    sortState.js order of the cards (alphabetical / free first)
+             sortBar.js   the two sort buttons
     theme/   theme.js     light / dark button
 api/book.js               serverless booking API (Vercel Functions)
 tests/                    checks, see below
@@ -97,9 +102,9 @@ Open `js/data/items.js` and copy a line:
 ### Checks
 
 ```bash
-node --test tests/api.test.mjs   # API contract with an in-memory blob store
-node tests/modules.mjs           # imports resolve, no cycles, no unused exports
-node tests/ids.mjs > ids.json    # every booking id; compare with an earlier dump after a refactor
+node --test tests/ids.test.mjs   # fails when a booking id from tests/ids.json is removed or changed (new ids only warn)
+node tests/ids.mjs --write       # update tests/ids.json after adding gifts on purpose
+npm test                         # API contract + id snapshot + module check (this is what CI runs)
 python3 tests/e2e.py OUT_DIR     # Playwright walk-through with a mocked API, writes screenshots + a text report
 python3 tests/pixeldiff.py A B   # compares two screenshot folders
 ```

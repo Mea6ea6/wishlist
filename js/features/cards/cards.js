@@ -4,6 +4,7 @@ import { idOf } from "../../data/itemId.js";
 import { $, html } from "../../core/dom.js";
 import { STATE, stateOf, onBookingsChange } from "../booking/store.js";
 import { isShown, usesBookings } from "../filters/filterState.js";
+import { sortItems, sortsByBooking } from "../sort/sortState.js";
 import { pictureHtml, tagsHtml, starHtml } from "../../ui/itemMarkup.js";
 import { hasOpenDialog } from "../../ui/dialog.js";
 import { openPopup } from "../popup/itemPopup.js";
@@ -14,7 +15,7 @@ const cards = $("#cards");
 
 export function showCards() {
   cards.innerHTML = "";
-  const shown = items.filter(isShown);
+  const shown = sortItems(items.filter(isShown));
   if (!shown.length) cards.innerHTML = html`<p class="empty">Здесь пока ничего нет</p>`;
   shown.forEach((item) => {
     const card = document.createElement("button");
@@ -40,8 +41,8 @@ function markCards() {
   });
 }
 
-// After a popup closes: a booking may have changed, so a booking filter needs a fresh list
-export const refreshCards = () => (usesBookings() ? showCards() : markCards());
+// After a popup closes: a booking may have changed, so a booking filter or the «free first» order needs a fresh list
+export const refreshCards = () => (usesBookings() || sortsByBooking() ? showCards() : markCards());
 
 // Bookings loaded or changed: while a popup is open only the labels are updated
 export const setupCards = () => onBookingsChange(() => (hasOpenDialog() ? markCards() : showCards()));

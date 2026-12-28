@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/base/base.css">
   <link rel="stylesheet" href="css/layout/header.css">
   <link rel="stylesheet" href="css/components/filters.css">
+  <link rel="stylesheet" href="css/components/tools.css">
   <link rel="stylesheet" href="css/components/cards.css">
   <link rel="stylesheet" href="css/components/shops.css">
   <link rel="stylesheet" href="css/components/popup.css">
@@ -38,6 +39,12 @@
   </header>
 
   <div id="filtersBox" class="glass"><nav id="filters" aria-label="Фильтры"></nav></div>
+
+  <!-- Counter of booked gifts and the sort buttons, see js/features/counter and js/features/sort -->
+  <div id="tools">
+    <p id="counter" role="status"></p>
+    <div id="sortBox" class="glass"><nav id="sort" aria-label="Сортировка"></nav></div>
+  </div>
 
   <main id="cards"></main>
 
