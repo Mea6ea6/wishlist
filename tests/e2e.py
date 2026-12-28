@@ -11,6 +11,10 @@ from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/wl-out"
 os.makedirs(OUT, exist_ok=True)
+# Baseline of the old Google Fonts setup: WL_FONTS_FROM=<repo with css/base/fonts.css and assets/fonts> makes the
+# request to fonts.googleapis.com answer with the same @font-face rules and files, so an old commit can be
+# compared pixel by pixel with the self-hosted version (the sandbox cannot reach Google).
+FONTS_FROM = os.environ.get("WL_FONTS_FROM")
 BOOKED = ["Игры/Catan", "Дополнения/Root: The Underworld Expansion"]
 
 
@@ -51,9 +55,24 @@ async def page(browser, viewport, *, theme="light", motion="reduce", api="ok", t
         return await route.fulfill(status=200, headers=h, body="{}")
 
     await pg.route("**/wishlist-ten-lilac.vercel.app/**", mock)
-    await pg.route("**/fonts.googleapis.com/**", lambda r: r.abort())
+    if FONTS_FROM:
+        css = open(f"{FONTS_FROM}/css/base/fonts.css").read().replace("../../assets/fonts/", "https://fonts.test/f/")
+
+        async def google_css(route):
+            await route.fulfill(status=200, content_type="text/css", body=css)
+
+        async def font_file(route):
+            name = route.request.url.rsplit("/", 1)[1]
+            await route.fulfill(status=200, content_type="font/woff2", headers={"access-control-allow-origin": "*"},
+                                body=open(f"{FONTS_FROM}/assets/fonts/{name}", "rb").read())
+
+        await pg.route("**/fonts.googleapis.com/**", google_css)
+        await pg.route("https://fonts.test/f/*", font_file)
+    else:
+        await pg.route("**/fonts.googleapis.com/**", lambda r: r.abort())
     await pg.goto(URL)
     await pg.wait_for_selector(".card")
+    await pg.evaluate("Promise.all([...document.fonts].map((f) => f.load().catch(() => null))).then(() => document.fonts.ready)")
     await pg.wait_for_timeout(700)
     return pg
 
@@ -78,6 +97,8 @@ async def main():
         # Desktop, light: filters, popup, booking flow, help window
         pg = await page(b, D)
         print("desktop cards", await pg.locator(".card").count(), await pg.locator("#filters button").all_inner_texts())
+        print("Inter loaded:", await pg.evaluate("['400','600','800'].every(w => document.fonts.check(w + ' 14px Inter', 'Ёё Aa'))"),
+              "families used:", await pg.evaluate("[...new Set([...document.fonts].filter(f => f.status === 'loaded').map(f => f.family + ' ' + f.weight))].sort().join(', ')"))
         await shot(pg, "desktop-light")
         for label in ["Забронированные", "★", "Дополнения", "Не забронированные", "Мои брони", "Всё"]:
             await click_filter(pg, label)

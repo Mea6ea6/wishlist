@@ -33,9 +33,10 @@ Plain ES modules and CSS files: no build step, so the repository is published to
 
 ```
 index.html                page markup, loads the CSS files and js/main.js
-assets/                   favicon and touch icon
+assets/                   favicon, touch icon, fonts/ (self-hosted Inter, woff2)
 css/
   base/    theme.css      colour tokens for light and dark themes
+           fonts.css      @font-face for the self-hosted Inter
            base.css       reset, background, glass surfaces, buttons
            effects.css    hover and press effects (loaded last on purpose)
   layout/  header.css     title, round buttons

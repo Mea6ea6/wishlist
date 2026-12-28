@@ -35,7 +35,6 @@ Checked and fine: both files in `assets/` are used; every CSS class is used by t
 
 - **`calm` (reduced motion) is read once at load.** Making it live would change behaviour; a page reload picks up a changed system setting.
 - **`img` support has no images.** The README mentions `img: "images/file.jpg"` but there is no such folder and no gift uses it. When images appear they need `loading="lazy"`, `width`/`height` and a real `alt`; the markup currently uses `alt=""`.
-- **Google Fonts is loaded from an external host.** Changing it would change rendering if the font file differs; recommended below.
 - **The emoji in `.picture` is not `aria-hidden`.** Adding it changes the card markup; harmless for screen readers because the name follows.
 - **Focus is not restored when a booking filter re-renders the list** while a popup is closed (the card is a new element). Rare.
 - **A stale `box` in `bookBox.js`:** if a popup is reopened for another gift while a request is in flight, the old box is updated, which is invisible.
@@ -46,10 +45,15 @@ Checked and fine: both files in `assets/` are used; every CSS class is used by t
 
 ## Recommendations (by priority)
 
-1. Host the Inter font locally (`assets/fonts`, `font-display: swap`): removes a third-party request, works offline and in countries where the host is blocked.
-2. Add a `<noscript>` message: without JavaScript the page is empty.
-3. Rate limiting for `POST`/`DELETE` (Vercel firewall rules are enough, no code).
-4. Run `node --test tests/api.test.mjs` and `node tests/modules.mjs` in a GitHub Action on every push (no build needed).
-5. When photos are added: `loading="lazy"`, explicit sizes, `alt` text from the gift name.
-6. Give the card list `role="list"`/`listitem` or use `<ul>` so screen readers announce the number of gifts.
-7. Cache the booking list for a few seconds on the server (`Cache-Control: no-store` is set now) if traffic grows.
+1. Add a `<noscript>` message: without JavaScript the page is empty.
+2. Rate limiting for `POST`/`DELETE` (Vercel firewall rules are enough, no code).
+3. Run `node --test tests/api.test.mjs` and `node tests/modules.mjs` in a GitHub Action on every push (no build needed).
+4. When photos are added: `loading="lazy"`, explicit sizes, `alt` text from the gift name.
+5. Give the card list `role="list"`/`listitem` or use `<ul>` so screen readers announce the number of gifts.
+6. Cache the booking list for a few seconds on the server (`Cache-Control: no-store` is set now) if traffic grows.
+
+## Round 2: self-hosted font
+
+Inter is now served from `assets/fonts/` (npm `@fontsource/inter` 6.0.1, SIL OFL licence file included): static woff2 files for the weights the CSS uses (400, 600, 800), latin and cyrillic subsets only, 6 files, about 112 kB in total, loaded on demand through `unicode-range`. `css/base/fonts.css` has the `@font-face` rules with `font-display: swap`; the Google Fonts `<link>` is gone and the cyrillic 400 file is preloaded (relative paths, so it works from `/wishlist/`).
+Static weights, not the variable font, on purpose: `<b>` asks for weight 700, which with the old Google CSS (400/600/800) resolved to the 800 file; a variable font would have drawn a real 700 and changed the look.
+**Verification and its limit:** the sandbox cannot reach Google, so the old page was compared against itself with the Google request answered by a stub that serves the same files (`WL_FONTS_FROM` in `tests/e2e.py`). The old code with the files loaded locally and the new code are pixel-identical (0 differences in 17 screenshots, same markup dump). Against the stub-delivered baseline the only differences are sub-pixel text offsets in the filter chip row (all box positions are equal), a delivery-timing effect of the stub; that row also flickers by a sub-pixel between two runs of the same code now and then. Google's own file for Inter may differ slightly from fontsource's, which could not be compared.
