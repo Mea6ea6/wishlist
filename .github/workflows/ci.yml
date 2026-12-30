@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # package-lock.json is not committed in this repository, so plain install
+      - run: npm install --no-audit --no-fund
+      - name: API contract, booking id snapshot, module checks
+        run: npm test
+
+  # The browser test needs Chromium and Python; run it by hand (Actions tab -> CI -> Run workflow)
+  e2e:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright pillow && playwright install --with-deps chromium
+      - run: python3 tests/e2e.py /tmp/e2e-out

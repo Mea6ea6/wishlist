@@ -4,6 +4,6 @@
     "@vercel/blob": "^2.3.0"
   },
   "scripts": {
-    "test": "node --test tests/api.test.mjs && node tests/modules.mjs"
+    "test": "node --test tests/api.test.mjs tests/ids.test.mjs && node tests/modules.mjs"
   }
 }
