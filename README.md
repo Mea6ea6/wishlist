@@ -1,12 +1,32 @@
-# Wishlist
+<div align="center">
+  <img src="assets/favicon.svg" width="88" alt="Wishlist icon">
 
-A small, build-free wishlist site: gift cards with descriptions, filters, popups, and **anonymous booking** so two friends never buy the same thing. Fork it, change the name and the list, and you have your own.
+# Wishlist
+**A build-free wishlist site with anonymous booking. Fork it and make your own.**
+
+[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)](#tech-stack)
+[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)](#tech-stack)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)](#tech-stack)
+[![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat&logo=vercel&logoColor=white)](#tech-stack)
 
 **Live demo:** https://mea6ea6.github.io/wishlist/
 
+</div>
+
+## About
+A small wishlist site: gift cards with descriptions, filters, popups, and **anonymous booking** so two friends never buy the same thing. There is no framework and no build step, just HTML, CSS and ES modules, so anyone can take the code, change the name and the list, and publish their own copy on GitHub Pages. The MIT license allows that.
+
+## Screenshots
 <p align="center">
   <img src="docs/screenshots/home-light.png" alt="Light theme" width="49%">
   <img src="docs/screenshots/home-dark.png" alt="Dark theme" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/most-wanted.png" alt="Most wanted filter" width="49%">
+  <img src="docs/screenshots/popup.png" alt="Gift popup with booking" width="49%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/mobile.png" alt="Mobile layout" width="30%">
 </p>
 
 ## Features
@@ -17,17 +37,14 @@ A small, build-free wishlist site: gift cards with descriptions, filters, popups
 - Light and dark themes, glass interface, popups that fly out of the tapped card with a 3D tilt
 - A birthday countdown computed live in the browser
 - Responsive layout for phones and desktops, respects "reduce motion"
-- No framework and no build step: plain HTML, CSS and ES modules
 
-<p align="center">
-  <img src="docs/screenshots/most-wanted.png" alt="Most wanted filter" width="49%">
-  <img src="docs/screenshots/popup.png" alt="Gift popup with booking" width="49%">
-</p>
-<p align="center">
-  <img src="docs/screenshots/mobile.png" alt="Mobile layout" width="30%">
-</p>
+## Tech stack
+- HTML, CSS, vanilla JavaScript (ES modules), no build step
+- Self-hosted Inter font (woff2)
+- Node.js serverless function with [Vercel Blob](https://vercel.com/docs/vercel-blob) for booking
+- GitHub Pages for the site, GitHub Actions for tests
 
-## Architecture
+## Project structure
 
 Plain ES modules and CSS files: no build step, so the repository is published to GitHub Pages as it is. All paths are relative and work from a sub-folder such as `https://<name>.github.io/wishlist/`.
 
@@ -111,7 +128,7 @@ python3 tests/pixeldiff.py A B   # compares two screenshot folders
 
 The end-to-end script needs `pip install playwright pillow` and a Chromium for Playwright. It uses reduced motion, so two runs of the same code give identical screenshots.
 
-## Run locally
+## Getting started
 
 The site uses ES modules, so it has to be opened through a web server (not by double-clicking the file):
 
@@ -153,6 +170,5 @@ At most 100 bookings are stored.
 
 The site itself is static and is served by GitHub Pages (Settings → Pages → deploy from branch `main`). The API lives on Vercel.
 
-## Tech
-
-HTML, CSS, vanilla JavaScript (ES modules), Node.js serverless function, Vercel Blob.
+## License
+MIT, see [LICENSE](LICENSE).
